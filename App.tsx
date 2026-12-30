@@ -1,236 +1,125 @@
-
-import React, { useState, useEffect, useMemo } from 'react';
-import { Navbar } from './components/Navbar/Navbar';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Breadcrumbs, BreadcrumbItem } from './components/Breadcrumbs/Breadcrumbs';
 import { Drawer } from './components/Drawer/Drawer';
-import { Breadcrumbs } from './components/Breadcrumbs/Breadcrumbs';
-import type { BreadcrumbItem } from './components/Breadcrumbs/Breadcrumbs';
-import { ConstitutionPage } from './pages/ConstitutionPage';
-import { VersionHistoryPage } from './pages/VersionHistoryPage';
-import { OpinionListPage } from './pages/OpinionListPage';
-import { OpinionDetailPage } from './pages/OpinionDetailPage';
-import { NewOpinionPage } from './pages/NewOpinionPage';
-import { ChangelogPage } from './pages/ChangelogPage';
-import { versionHistoryData } from './data/versionHistory';
-import { opinionData } from './data/opinions';
+import { WalletModal } from './components/Modals/WalletModal';
+import { NAV_ITEMS, Navigate, PLANNED_AREAS, ViewState } from './components/Navbar/navigation';
+import { Navbar } from './components/Navbar/Navbar';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { UserProvider } from './contexts/UserContext';
+import { opinionData } from './data/opinions';
+import { versionHistoryData } from './data/versionHistory';
+import { shortTitle } from './lib/versions';
+import { ChangelogPage } from './pages/ChangelogPage';
+import { ConstitutionPage } from './pages/ConstitutionPage';
+import { NewOpinionPage } from './pages/NewOpinionPage';
+import { OpinionDetailPage } from './pages/OpinionDetailPage';
+import { OpinionListPage } from './pages/OpinionListPage';
+import { OverviewPage } from './pages/OverviewPage';
+import { VersionHistoryPage } from './pages/VersionHistoryPage';
+import { WalletPage } from './pages/WalletPage';
 
-type ViewState = 'version-history' | 'version-detail' | 'opinion' | 'opinion-detail' | 'new-opinion' | 'changelog';
+interface Route {
+  view: ViewState;
+  id?: string;
+}
+
+const VIEWS: ViewState[] = [...NAV_ITEMS.flatMap((item) => item.includes)];
+
+/** Reads `?view=…&id=…`. Unknown views and ids fall back to the list or the overview. */
+function readRoute(): Route {
+  const params = new URLSearchParams(window.location.search);
+  const view = params.get('view') as ViewState;
+  const id = params.get('id') ?? undefined;
+  if (!VIEWS.includes(view)) return { view: 'overview' };
+  if (view === 'version-detail' && !versionHistoryData.some((v) => v.id === id)) return { view: 'version-history' };
+  if (view === 'opinion-detail' && !opinionData.some((o) => o.id === id)) return { view: 'opinion' };
+  return { view, id };
+}
 
 function AppContent() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [view, setView] = useState<ViewState>('version-history');
-  const [selectedVersionId, setSelectedVersionId] = useState<string | null>(null);
-  const [selectedOpinionId, setSelectedOpinionId] = useState<string | null>(null);
-
-  // --- Router Logic ---
+  const [route, setRoute] = useState<Route>(readRoute);
+  const { view, id } = route;
 
   useEffect(() => {
-    const handleUrlChange = () => {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const viewParam = params.get('view') as ViewState;
-        const idParam = params.get('id');
-
-        if (viewParam === 'version-history') {
-          setView('version-history');
-        } else if (viewParam === 'version-detail' && idParam) {
-          setView('version-detail');
-          setSelectedVersionId(idParam);
-        } else if (viewParam === 'opinion') {
-          setView('opinion');
-        } else if (viewParam === 'opinion-detail' && idParam) {
-          setView('opinion-detail');
-          setSelectedOpinionId(idParam);
-        } else if (viewParam === 'new-opinion') {
-          setView('new-opinion');
-        } else if (viewParam === 'changelog') {
-          setView('changelog');
-        } else {
-          // Default to version-history (Root)
-          setView('version-history');
-        }
-      } catch (e) {
-        console.error("Router error:", e);
-        setView('version-history');
-      }
-    };
-
-    window.addEventListener('popstate', handleUrlChange);
-    handleUrlChange(); // Initial sync
-
-    return () => window.removeEventListener('popstate', handleUrlChange);
+    const onPopState = () => setRoute(readRoute());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const navigateTo = (newView: ViewState, id?: string) => {
-    // 1. Update State First
-    setView(newView);
-    if (newView === 'version-detail') setSelectedVersionId(id || null);
-    if (newView === 'opinion-detail') setSelectedOpinionId(id || null);
-    
+  const navigate = useCallback<Navigate>((nextView, nextId) => {
+    const params = new URLSearchParams();
+    if (nextView !== 'overview') params.set('view', nextView);
+    if (nextId) params.set('id', nextId);
+    const query = params.toString();
+    window.history.pushState({}, '', query ? `?${query}` : window.location.pathname);
+    setRoute({ view: nextView, id: nextId });
     setIsDrawerOpen(false);
     window.scrollTo(0, 0);
+  }, []);
 
-    // 2. Try to update URL
-    try {
-      const url = new URL(window.location.href);
-      
-      // Treat 'version-history' as the root path /
-      if (newView === 'version-history') {
-        url.searchParams.delete('view');
-        url.searchParams.delete('id');
-      } else {
-        url.searchParams.set('view', newView);
-        if (id) {
-          url.searchParams.set('id', id);
-        } else {
-          url.searchParams.delete('id');
-        }
-      }
+  const version = view === 'version-detail' ? versionHistoryData.find((v) => v.id === id) : undefined;
+  const opinion = view === 'opinion-detail' ? opinionData.find((o) => o.id === id) : undefined;
 
-      window.history.pushState({}, '', url);
-    } catch (e) {
-      console.warn("Navigation URL update failed.", e);
-    }
-  };
+  const section = NAV_ITEMS.find((item) => item.includes.includes(view))!;
+  const detailTitle =
+    (version && shortTitle(version.meta.title)) ??
+    (opinion && `Opinion by ${opinion.owner.username}`) ??
+    (view === 'new-opinion' ? 'New opinion' : undefined);
 
-  // --- Derived Data ---
+  useEffect(() => {
+    document.title = view === 'overview' ? 'GovCircle' : `${detailTitle ?? section.label} | GovCircle`;
+  }, [view, detailTitle, section.label]);
 
-  const selectedVersion = useMemo(() => {
-    if (view === 'version-detail' && selectedVersionId) {
-      return versionHistoryData.find(v => v.id === selectedVersionId);
-    }
-    return undefined;
-  }, [view, selectedVersionId]);
-
-  const selectedOpinion = useMemo(() => {
-    if (view === 'opinion-detail' && selectedOpinionId) {
-      return opinionData.find(o => o.id === selectedOpinionId);
-    }
-    return undefined;
-  }, [view, selectedOpinionId]);
-
-  // --- Breadcrumbs Logic ---
-
-  const breadcrumbs = useMemo(() => {
-    // Base Breadcrumb is now Home (which renders Version History)
-    const items: BreadcrumbItem[] = [
-      { 
-        label: 'Version History', 
-        action: () => navigateTo('version-history') 
-      }
-    ];
-
-    if (view === 'version-history') {
-      items[0].active = true;
-    } else if (view === 'version-detail') {
-      // Parent is Version History (Root)
-      if (selectedVersion) {
-        items.push({ 
-          label: selectedVersion.meta.title, 
-          active: true 
-        });
-      }
-    } else if (view === 'opinion') {
-       items.push({
-         label: 'Opinion List',
-         active: true
-       });
-    } else if (view === 'opinion-detail') {
-      items.push({
-        label: 'Opinion List',
-        action: () => navigateTo('opinion')
-      });
-      if (selectedOpinion) {
-        items.push({
-          label: `${selectedOpinion.owner.username} Opinion`,
-          active: true
-        });
-      }
-    } else if (view === 'new-opinion') {
-      items.push({
-        label: 'Opinion List',
-        action: () => navigateTo('opinion')
-      });
-      items.push({
-        label: 'New Opinion',
-        active: true
-      });
-    } else if (view === 'changelog') {
-      items.push({
-        label: 'Changelog',
-        active: true
-      });
-    }
-
-    return items;
-  }, [view, selectedVersion, selectedOpinion]);
+  const breadcrumbs: BreadcrumbItem[] | null = detailTitle
+    ? [{ label: section.label, action: () => navigate(section.view) }, { label: detailTitle }]
+    : null;
 
   return (
-    <div className="min-h-screen bg-background text-textPrimary font-sans antialiased selection:bg-primary/30 transition-colors duration-300">
-      <Navbar onMenuClick={() => setIsDrawerOpen(true)} />
-      
-      <Breadcrumbs items={breadcrumbs} />
+    <div className="flex min-h-dvh flex-col bg-background font-sans text-textPrimary antialiased selection:bg-primary/25">
+      <Navbar view={view} onNavigate={navigate} onMenuClick={() => setIsDrawerOpen(true)} />
+      <Drawer view={view} isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} onNavigate={navigate} />
+      <WalletModal />
 
-      <Drawer 
-        isOpen={isDrawerOpen} 
-        onClose={() => setIsDrawerOpen(false)} 
-        onNavigate={(target) => {
-           if (target === 'version-history') navigateTo('version-history');
-           else if (target === 'opinion') navigateTo('opinion');
-           else if (target === 'changelog') navigateTo('changelog');
-           else navigateTo('version-history');
-        }} 
-      />
-      
-      <main>
-        {view === 'version-history' && (
-          <VersionHistoryPage 
-            onSelectVersion={(v) => navigateTo('version-detail', v.id)} 
-          />
-        )}
-
-        {view === 'version-detail' && selectedVersion && (
-          <ConstitutionPage 
-            customData={selectedVersion} 
-            onOpinionClick={(id) => navigateTo('opinion-detail', id)}
-          />
-        )}
-
-        {view === 'opinion' && (
-          <OpinionListPage 
-            onSelectOpinion={(o) => navigateTo('opinion-detail', o.id)} 
-            onCreateOpinion={() => navigateTo('new-opinion')}
-          />
-        )}
-
-        {view === 'opinion-detail' && selectedOpinion && (
-          <OpinionDetailPage 
-             opinion={selectedOpinion} 
-             onNavigate={(view, id) => navigateTo(view as any, id)}
-          />
-        )}
-
-        {view === 'new-opinion' && (
-          <NewOpinionPage onPublish={() => navigateTo('opinion')} />
-        )}
-
-        {view === 'changelog' && (
-          <ChangelogPage />
+      <main className="flex-1">
+        {view === 'overview' && <OverviewPage onNavigate={navigate} />}
+        {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
+        {view !== 'overview' && (
+          <div className="mx-auto max-w-7xl px-4 py-6 lg:px-8 lg:py-8">
+            {view === 'version-history' && <VersionHistoryPage onSelectVersion={(v) => navigate('version-detail', v.id)} />}
+            {version && (
+              <ConstitutionPage key={version.id} data={version} onOpinionClick={(next) => navigate('opinion-detail', next)} />
+            )}
+            {view === 'changelog' && <ChangelogPage />}
+            {view === 'opinion' && (
+              <OpinionListPage
+                onSelectOpinion={(o) => navigate('opinion-detail', o.id)}
+                onCreateOpinion={() => navigate('new-opinion')}
+              />
+            )}
+            {opinion && <OpinionDetailPage key={opinion.id} opinion={opinion} onNavigate={navigate} />}
+            {view === 'new-opinion' && <NewOpinionPage onPublish={() => navigate('opinion')} />}
+            {view === 'wallet' && <WalletPage onNavigate={navigate} />}
+          </div>
         )}
       </main>
+
+      <footer className="border-t border-border bg-surface-primary">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-[15px] text-textSecondary sm:flex-row sm:justify-between lg:px-8">
+          <p>GovCircle is a prototype. Opinions, votes and events are sample content.</p>
+          <p>Planned: {PLANNED_AREAS.join(', ')}</p>
+        </div>
+      </footer>
     </div>
   );
 }
 
-function App() {
-  return (
+const App = () => (
+  <ThemeProvider>
     <UserProvider>
-      <ThemeProvider>
-        <AppContent />
-      </ThemeProvider>
+      <AppContent />
     </UserProvider>
-  );
-}
+  </ThemeProvider>
+);
 
 export default App;

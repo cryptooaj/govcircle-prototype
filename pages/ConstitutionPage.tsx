@@ -1,176 +1,82 @@
-
-import React, { useEffect, useState, useMemo } from 'react';
-import { Constitution, ConstitutionContent } from '../types';
-import { RuleCard } from '../components/Constitution/RuleCard';
-import { QuickAccess } from '../components/Constitution/QuickAccess';
-import { OpinionPanel } from '../components/Constitution/OpinionPanel';
+import React, { useState } from 'react';
 import { MetadataPanel } from '../components/Constitution/MetadataPanel';
-import { Card } from '../components/Card/Card';
-import { versionHistoryData } from '../data/versionHistory';
+import { OpinionPanel } from '../components/Constitution/OpinionPanel';
+import { QuickAccess } from '../components/Constitution/QuickAccess';
+import { RuleCard } from '../components/Constitution/RuleCard';
+import { latestVersion } from '../lib/versions';
+import { Constitution, ConstitutionContent } from '../types';
 
-// Helper to find path to node
-const findPathToNode = (contents: ConstitutionContent[], targetId: string, currentPath: string[] = []): string[] | null => {
+/** Ids from the root down to the target, or null when it is not in this tree. */
+const findPath = (contents: ConstitutionContent[], targetId: string): string[] | null => {
   for (const content of contents) {
-    const idStr = content.id.toString();
-    if (idStr === targetId) {
-      return [...currentPath, idStr];
-    }
-    if (content.children) {
-      const path = findPathToNode(content.children, targetId, [...currentPath, idStr]);
-      if (path) return path;
-    }
+    const id = String(content.id);
+    if (id === targetId) return [id];
+    const path = findPath(content.children, targetId);
+    if (path) return [id, ...path];
   }
   return null;
 };
 
 interface ConstitutionPageProps {
-  customData?: Constitution;
-  onOpinionClick?: (id: string) => void;
+  data: Constitution;
+  onOpinionClick: (id: string) => void;
 }
 
-export const ConstitutionPage: React.FC<ConstitutionPageProps> = ({ customData, onOpinionClick }) => {
-  const [data, setData] = useState<Constitution | null>(null);
-  const [activeId, setActiveId] = useState<string>('');
-  const [expandedContentIds, setExpandedContentIds] = useState<string[]>([]);
+export const ConstitutionPage: React.FC<ConstitutionPageProps> = ({ data, onOpinionClick }) => {
+  const [activeId, setActiveId] = useState('');
+  const [expandedIds, setExpandedIds] = useState<string[]>([]);
 
-  useEffect(() => {
-    if (customData) {
-      setData(customData);
-    }
-  }, [customData]);
-
-  const handleNavigate = (id: string) => {
+  const jumpTo = (id: string) => {
     setActiveId(id);
-    
-    if (data) {
-      if (id === 'preamble') {
-        setExpandedContentIds([]); 
-      } else {
-        const fullPath = findPathToNode(data.constitutionContent, id);
-        if (fullPath) {
-          // Expand all ancestors
-          const ancestors = fullPath.filter(nodeId => nodeId !== id);
-          setExpandedContentIds(ancestors);
-        }
-      }
-    }
-
-    const performScroll = () => {
-      const element = document.getElementById(id);
-      if (element) {
-        // Offset increased to account for Navbar + headers
-        const headerOffset = 130; 
-        const elementPosition = element.getBoundingClientRect().top;
-        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-    
-        window.scrollTo({
-          top: offsetPosition,
-          behavior: "smooth"
-        });
-      }
-    };
-
-    setTimeout(performScroll, 50);
+    setExpandedIds(findPath(data.constitutionContent, id) ?? []);
+    // Wait for collapsed parents to open.
+    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 50);
   };
 
-  // Determine if this is the latest version by sorting all history by epoch
-  const isLatest = useMemo(() => {
-      if (!data) return false;
-      const sorted = [...versionHistoryData].sort((a, b) => {
-          const epochA = parseInt(a.meta.enactedEpoch, 10) || 0;
-          const epochB = parseInt(b.meta.enactedEpoch, 10) || 0;
-          return epochB - epochA;
-      });
-      return sorted.length > 0 && sorted[0].id === data.id;
-  }, [data]);
-
-  if (!data) {
-    return (
-      <div className="min-h-screen flex items-center justify-center text-textSecondary">
-        No constitution data available.
-      </div>
-    );
-  }
-
-  // Only show opinion panel for the latest constitution version
-  const showOpinion = isLatest;
+  const contents = <QuickAccess items={data.constitutionContent} onNavigate={jumpTo} activeId={activeId} />;
+  const isLatest = data === latestVersion;
 
   return (
-    <div className="w-full mx-auto p-5">
-      
-      {/* 
-        Grid Layout Adjustment: 
-        Left: 25%
-        Right: 23% (Approx 20px less than 25% on standard desktop)
-        Center: Remaining space (52%)
-      */}
-      <div className="grid grid-cols-1 lg:grid-cols-[25%_1fr_23%] gap-2 lg:gap-4 relative items-start">
-        
-        {/* Left Sidebar: Quick Access */}
-        <aside className="lg:sticky lg:top-32 h-fit max-h-[calc(100vh-8rem)] overflow-y-auto custom-scrollbar order-2 lg:order-1 mb-2 lg:mb-0">
-          <Card className="p-6 border-none bg-surface-primary border border-border">
-             <QuickAccess 
-                items={data.constitutionContent} 
-                onNavigate={handleNavigate}
-                activeId={activeId}
-             />
-          </Card>
-        </aside>
+    <div className="grid items-start grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_18rem]">
+      <aside className="sticky top-22 hidden max-h-[calc(100dvh-7rem)] overflow-y-auto lg:block">
+        <h2 className="mb-2 px-2 text-lg font-bold">Contents</h2>
+        {contents}
+      </aside>
 
-        {/* Center Content */}
-        <main className="order-3 lg:order-2">
-            <div className="bg-surface-primary rounded-xl p-6 shadow-sm">
-              <div className="mb-8 border-b border-border/50 pb-6">
-                  {/* Hardcoded Main Title per user request */}
-                  <h1 className="text-3xl font-bold text-textPrimary mb-4">Cardano Constitution</h1>
-                  
-                  <div className="flex flex-wrap gap-4 text-sm text-textSecondary items-center">
-                      <span className="bg-primary/10 text-primary px-2 py-0.5 rounded">Version {data.meta.version}</span>
-                      <span className="w-1 h-1 rounded-full bg-border" />
-                      <span>Enacted: <span className="text-textPrimary font-medium">{data.meta.enactedEpoch}</span></span>
-                      <span className="w-1 h-1 rounded-full bg-border" />
-                      {/* NEW: Liveness Display */}
-                      <span>Liveness: <span className="text-textPrimary font-medium">{data.meta.liveness}</span></span>
-                  </div>
-              </div>
+      <article className="min-w-0 rounded-xl border border-border bg-surface-primary p-5 sm:p-8 lg:p-10">
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">Cardano Constitution</h1>
+        <p className="mt-3 text-textSecondary">
+          Version {data.meta.version}, enacted in epoch {data.meta.enactedEpoch}
+          {!isLatest && '. A newer version exists.'}
+        </p>
 
-             <section id="preamble" className="mb-12 scroll-mt-48">
-                <Card className="bg-surface-secondary border-none shadow-inner">
-                    <h2 className="text-xl font-bold text-primary mb-4">{data.preamble.title}</h2>
-                    <p className="text-textPrimary leading-relaxed whitespace-pre-line">
-                        {data.preamble.content}
-                    </p>
-                </Card>
-             </section>
+        <details className="mt-5 rounded-lg border border-border px-3 lg:hidden">
+          <summary className="flex min-h-11 cursor-pointer items-center font-semibold">Contents</summary>
+          <div className="pb-3">{contents}</div>
+        </details>
 
-             <div className="space-y-6">
-                {data.constitutionContent.map(content => (
-                    <RuleCard 
-                      key={content.id} 
-                      content={content}
-                      allRules={data.rules}
-                      expandedIds={expandedContentIds}
-                      activeId={activeId}
-                      forceCollapse={false} 
-                    />
-                ))}
-             </div>
-           </div>
-        </main>
+        <section id="preamble" className="mt-8 mb-10">
+          <h2 className="mb-3 text-xl font-bold sm:text-2xl">Preamble</h2>
+          <p className="max-w-[68ch] font-serif text-[1.075rem] leading-[1.7] whitespace-pre-line">{data.preamble.content}</p>
+        </section>
 
-        {/* Right Sidebar: Metadata & Opinion - Independent Scrolling Enabled */}
-        <aside className="lg:sticky lg:top-32 h-fit max-h-[calc(100vh-8rem)] overflow-y-auto custom-scrollbar order-1 lg:order-3 mb-2 lg:mb-0 space-y-4">
-            {customData && (
-                <MetadataPanel version={customData} />
-            )}
-            
-            {showOpinion && (
-                <Card className="p-6 border-none bg-surface-primary">
-                  <OpinionPanel onOpinionClick={onOpinionClick} />
-                </Card>
-            )}
-        </aside>
-      </div>
+        <div className="space-y-10">
+          {data.constitutionContent.map((content) => (
+            <RuleCard
+              key={content.id}
+              content={content}
+              allRules={data.rules}
+              expandedIds={expandedIds}
+              activeId={activeId}
+            />
+          ))}
+        </div>
+      </article>
+
+      <aside className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:col-start-2 xl:sticky xl:top-22 xl:col-start-3 xl:max-h-[calc(100dvh-7rem)] xl:grid-cols-1 xl:overflow-y-auto">
+        <MetadataPanel version={data} />
+        {isLatest && <OpinionPanel onOpinionClick={onOpinionClick} />}
+      </aside>
     </div>
   );
 };

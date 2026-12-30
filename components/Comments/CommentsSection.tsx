@@ -3,7 +3,9 @@ import React from 'react';
 import { Comment, RoleIdentity } from '../../types';
 import { CommentEditor } from './CommentEditor';
 import { CommentItem } from './CommentItem';
-import { MessageSquare, Lock } from 'lucide-react';
+import { MessageSquare } from 'lucide-react';
+import { useUser } from '../../contexts/UserContext';
+import { Button } from '../Button/Button';
 
 interface UserIdentity {
     username: string;
@@ -29,6 +31,7 @@ export const CommentsSection: React.FC<CommentsSectionProps> = ({
     onNavigate,
     onInteraction
 }) => {
+    const { setWalletModalOpen } = useUser();
     // We only render top-level comments here (where replyTo is null)
     // The CommentItem component handles recursion
     const rootComments = comments.filter(c => c.replyTo === null);
@@ -49,12 +52,12 @@ export const CommentsSection: React.FC<CommentsSectionProps> = ({
     };
 
     return (
-        <div className="w-full bg-surface-primary rounded-xl p-6 flex flex-col">
+        <div className="w-full bg-surface-primary border border-border rounded-xl p-5 sm:p-6 flex flex-col">
             <div className="flex items-center justify-between mb-6">
-                 <h3 className="text-xl font-bold text-textPrimary flex items-center gap-2">
+                 <h2 className="text-xl font-bold text-textPrimary flex items-center gap-2">
                     <MessageSquare size={20} className="text-primary"/>
                     Comments ({comments.length})
-                 </h3>
+                 </h2>
             </div>
 
             {/* Main Editor or Login Prompt */}
@@ -66,8 +69,8 @@ export const CommentsSection: React.FC<CommentsSectionProps> = ({
                     />
                 ) : (
                     <div className="w-full p-6 bg-surface-secondary/50 border border-border border-dashed rounded-xl flex flex-col items-center justify-center text-center gap-2 text-textSecondary">
-                        <Lock size={24} className="opacity-50" />
-                        <p className="text-sm font-medium">Please connect your wallet to participate in the discussion.</p>
+                        <p>Connect your wallet to join the discussion.</p>
+                        <Button onClick={() => setWalletModalOpen(true)}>Connect wallet</Button>
                     </div>
                 )}
             </div>
@@ -75,8 +78,8 @@ export const CommentsSection: React.FC<CommentsSectionProps> = ({
             {/* Comments Tree */}
             <div className="space-y-8">
                 {rootComments.length === 0 ? (
-                    <div className="text-center text-textSecondary py-8 italic">
-                        No comments yet. Be the first to start the discussion!
+                    <div className="text-center text-textSecondary py-8">
+                        No comments yet. Start the discussion.
                     </div>
                 ) : (
                     rootComments.map(comment => (

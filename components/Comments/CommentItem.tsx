@@ -66,10 +66,10 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                     {/* Header */}
                     <div className="flex flex-wrap items-baseline gap-2">
                         <span className="text-sm font-bold text-textPrimary">{comment.owner.username}</span>
-                        <span className="text-xs text-textSecondary">{comment.owner.handle}</span>
+                        <span className="text-[13px] text-textSecondary">{comment.owner.handle}</span>
                         <div className="flex gap-1">
                             {comment.owner.roles.map((r, i) => (
-                                <div key={i} className="scale-75 origin-left">
+                                <div key={i}>
                                     <RoleBadge role={r} />
                                 </div>
                             ))}
@@ -84,22 +84,34 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                     {/* Actions - Only interactive if logged in (except maybe showing counts) */}
                     <div className="flex items-center gap-4 mt-1">
                         <button 
-                            onClick={() => currentUser && onInteraction(comment.id, 'like')}
-                            className={`flex items-center gap-1.5 transition-colors text-xs group ${isLiked ? 'text-emerald-400' : 'text-textSecondary hover:text-emerald-400'} ${!currentUser ? 'cursor-default hover:text-textSecondary' : ''}`}
+                            type="button"
+                            aria-label="Like"
+                            aria-pressed={isLiked}
+                            disabled={!currentUser}
+                            onClick={() => onInteraction(comment.id, 'like')}
+                            className={`flex items-center gap-1.5 transition-colors text-[13px] group ${isLiked ? 'text-success' : 'text-textSecondary hover:text-success'} disabled:hover:text-textSecondary min-h-11 min-w-11`}
                         >
                             <ThumbsUp size={14} className={`group-hover:scale-110 transition-transform ${isLiked ? 'fill-current' : ''}`}/>
                             <span>{comment.likes.length}</span>
                         </button>
                         <button 
-                            onClick={() => currentUser && onInteraction(comment.id, 'dislike')}
-                            className={`flex items-center gap-1.5 transition-colors text-xs group ${isDisliked ? 'text-rose-400' : 'text-textSecondary hover:text-rose-400'} ${!currentUser ? 'cursor-default hover:text-textSecondary' : ''}`}
+                            type="button"
+                            aria-label="Dislike"
+                            aria-pressed={isDisliked}
+                            disabled={!currentUser}
+                            onClick={() => onInteraction(comment.id, 'dislike')}
+                            className={`flex items-center gap-1.5 transition-colors text-[13px] group ${isDisliked ? 'text-error' : 'text-textSecondary hover:text-error'} disabled:hover:text-textSecondary min-h-11 min-w-11`}
                         >
                             <ThumbsDown size={14} className={`group-hover:scale-110 transition-transform ${isDisliked ? 'fill-current' : ''}`}/>
                             <span>{comment.dislikes.length}</span>
                         </button>
                         <button 
-                             onClick={() => currentUser && onInteraction(comment.id, 'favorite')}
-                             className={`flex items-center gap-1.5 transition-colors text-xs group ${isFavorited ? 'text-yellow-400' : 'text-textSecondary hover:text-yellow-400'} ${!currentUser ? 'cursor-default hover:text-textSecondary' : ''}`}
+                             type="button"
+                            aria-label="Favorite"
+                            aria-pressed={isFavorited}
+                            disabled={!currentUser}
+                            onClick={() => onInteraction(comment.id, 'favorite')}
+                             className={`flex items-center gap-1.5 transition-colors text-[13px] group ${isFavorited ? 'text-warning' : 'text-textSecondary hover:text-warning'} disabled:hover:text-textSecondary min-h-11 min-w-11`}
                         >
                             <Star size={14} className={`group-hover:scale-110 transition-transform ${isFavorited ? 'fill-current' : ''}`}/>
                             <span>{comment.favorites.length}</span>
@@ -109,7 +121,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                         {currentUser && (
                             <button 
                                 onClick={() => setIsReplying(!isReplying)}
-                                className={`flex items-center gap-1.5 transition-colors text-xs font-bold uppercase tracking-wide ${isReplying ? 'text-primary' : 'text-textSecondary hover:text-primary'}`}
+                                className={`flex items-center gap-1.5 transition-colors text-[13px] font-semibold min-h-11 ${isReplying ? 'text-primary' : 'text-textSecondary hover:text-primary'}`}
                             >
                                 <MessageSquare size={14} />
                                 Reply

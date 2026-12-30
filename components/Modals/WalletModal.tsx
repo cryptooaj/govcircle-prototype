@@ -1,133 +1,157 @@
+import React, { useEffect, useState } from 'react';
+import { ArrowUpRight, ChevronRight, Loader2, ShieldCheck, TriangleAlert, Wallet, X } from 'lucide-react';
+import { useUser } from '../../contexts/UserContext';
+import { Button } from '../Button/Button';
+import { useDialog } from './useDialog';
 
-import React, { useState } from 'react';
-import { X, Wallet, ShieldCheck, ArrowRight } from 'lucide-react';
-
-interface WalletModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onConnect: (username: string, handle: string, walletName: string) => void;
-}
-
-const WALLETS = [
-  { name: 'Nami', icon: 'https://www.namiwallet.io/favicon.ico' },
-  { name: 'Eternl', icon: 'https://ccvault.io/icons/eternl.png' },
-  { name: 'Flint', icon: 'https://flint-wallet.com/favicon.ico' },
-  { name: 'Yoroi', icon: 'https://yoroi-wallet.com/assets/favicon.ico' },
-  { name: 'Typhon', icon: 'https://typhonwallet.io/assets/images/logo.svg' }
+/** Wallets the CIP-95 specification lists as implementers, so governance features work. */
+const SUGGESTED_WALLETS = [
+  { name: 'Lace', url: 'https://www.lace.io' },
+  { name: 'Eternl', url: 'https://eternl.io' },
+  { name: 'Yoroi', url: 'https://yoroi-wallet.com' },
+  { name: 'Vespr', url: 'https://vespr.xyz' },
 ];
 
-export const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose, onConnect }) => {
-  const [selectedWallet, setSelectedWallet] = useState<string | null>(null);
-  const [username, setUsername] = useState('');
-  const [handle, setHandle] = useState('');
+export const WalletIcon: React.FC<{ icon?: string; size?: number }> = ({ icon, size = 36 }) => (
+  <span
+    className="flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-secondary text-primary"
+    style={{ width: size, height: size }}
+  >
+    {icon ? <img src={icon} alt="" className="size-[72%] object-contain" /> : <Wallet size={size / 2} />}
+  </span>
+);
 
-  if (!isOpen) return null;
+export const WalletModal: React.FC = () => {
+  const { wallets, isSearchingWallets, isWalletModalOpen, setWalletModalOpen, connect, connectDemo } = useUser();
+  const [connectingId, setConnectingId] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const close = () => setWalletModalOpen(false);
+  const dialog = useDialog(isWalletModalOpen, close);
 
-  const handleConnectClick = () => {
-    if (selectedWallet) {
-      onConnect(username, handle, selectedWallet);
-      onClose();
+  useEffect(() => {
+    if (!isWalletModalOpen) return;
+    setError('');
+    setConnectingId(null);
+  }, [isWalletModalOpen]);
+
+  if (!isWalletModalOpen) return null;
+
+  const handleConnect = async (walletId: string) => {
+    setError('');
+    setConnectingId(walletId);
+    try {
+      await connect(walletId);
+      close();
+    } catch (reason) {
+      setError((reason as Error).message);
+    } finally {
+      setConnectingId(null);
     }
   };
 
+  const connectingName = wallets.find((wallet) => wallet.id === connectingId)?.name;
+
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} />
-      
-      <div className="relative w-full max-w-lg bg-surface-primary border border-border rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-border">
-          <h2 className="text-xl font-bold text-textPrimary flex items-center gap-2">
-            <Wallet className="text-primary" size={24} />
-            Connect Wallet
+    <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4">
+      <div className="absolute inset-0 bg-black/60" onClick={close} />
+      <div
+        ref={dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="wallet-title"
+        tabIndex={-1}
+        className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl border border-border bg-surface-primary p-5 shadow-2xl outline-none animate-in fade-in slide-in-from-bottom-4 duration-200 sm:max-w-md sm:rounded-2xl sm:p-6"
+      >
+        <div className="mb-1 flex items-center justify-between gap-4">
+          <h2 id="wallet-title" className="text-2xl font-bold">
+            Connect your wallet
           </h2>
-          <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full text-textSecondary hover:text-textPrimary transition-colors">
+          <Button variant="ghost" iconOnly aria-label="Close" onClick={close} className="-mr-2">
             <X size={20} />
-          </button>
+          </Button>
         </div>
+        <p className="mb-5 text-textSecondary">Your wallet is your identity here. You need it to post and comment.</p>
 
-        <div className="p-6 space-y-8">
-            
-            {/* Step 1: Choose Wallet */}
-            <div>
-                <h3 className="text-sm font-bold text-textSecondary uppercase tracking-wider mb-3">1. Select Wallet</h3>
-                <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
-                    {WALLETS.map((w) => (
-                        <button
-                            key={w.name}
-                            onClick={() => setSelectedWallet(w.name)}
-                            className={`
-                                flex flex-col items-center gap-2 p-3 rounded-xl border transition-all duration-200
-                                ${selectedWallet === w.name 
-                                    ? 'bg-primary/10 border-primary shadow-[0_0_0_2px_rgba(var(--color-primary)/0.5)]' 
-                                    : 'bg-surface-secondary border-border hover:bg-surface-secondary/80 hover:border-primary/50'
-                                }
-                            `}
-                        >
-                            <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center overflow-hidden p-1">
-                                {/* Fallback icon if image fails (using simple div) */}
-                                <div className="w-full h-full bg-slate-200 rounded-full" />
-                            </div>
-                            <span className={`text-xs font-bold ${selectedWallet === w.name ? 'text-primary' : 'text-textSecondary'}`}>
-                                {w.name}
-                            </span>
-                        </button>
-                    ))}
-                </div>
-            </div>
+        {error && (
+          <p role="alert" className="mb-4 flex gap-3 rounded-lg bg-error/10 p-3 text-[15px] text-error">
+            <TriangleAlert size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+            {error}
+          </p>
+        )}
 
-            {/* Step 2: User Details */}
-            <div className={`transition-all duration-300 ${selectedWallet ? 'opacity-100' : 'opacity-50 pointer-events-none'}`}>
-                 <h3 className="text-sm font-bold text-textSecondary uppercase tracking-wider mb-3">2. Identity (Optional)</h3>
-                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                     <div>
-                         <label className="block text-xs font-medium text-textSecondary mb-1">Display Name</label>
-                         <input 
-                            type="text" 
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                            placeholder="govcircle user"
-                            className="w-full bg-surface-secondary border border-border rounded-lg px-3 py-2 text-sm text-textPrimary focus:border-primary focus:outline-none"
-                         />
-                     </div>
-                     <div>
-                         <label className="block text-xs font-medium text-textSecondary mb-1">Handle</label>
-                         <input 
-                            type="text" 
-                            value={handle}
-                            onChange={(e) => setHandle(e.target.value)}
-                            placeholder="govcircle_user"
-                            className="w-full bg-surface-secondary border border-border rounded-lg px-3 py-2 text-sm text-textPrimary focus:border-primary focus:outline-none"
-                         />
-                     </div>
-                 </div>
-                 <p className="text-[10px] text-textSecondary mt-2 flex items-center gap-1">
-                    <ShieldCheck size={12} className="text-success" />
-                    Defaults will be applied if left blank.
-                 </p>
-            </div>
+        {wallets.length > 0 ? (
+          <ul className="space-y-2">
+            {wallets.map((wallet) => {
+              const isConnecting = wallet.id === connectingId;
+              return (
+                <li key={wallet.id}>
+                  <button
+                    type="button"
+                    disabled={connectingId !== null}
+                    onClick={() => handleConnect(wallet.id)}
+                    className="flex min-h-14 w-full items-center gap-3 rounded-xl border border-border px-3 py-2 text-left transition-colors hover:border-primary hover:bg-surface-secondary disabled:cursor-wait disabled:opacity-60"
+                  >
+                    <WalletIcon icon={wallet.icon} />
+                    <span className="flex-1 font-semibold capitalize">{wallet.name}</span>
+                    {isConnecting ? (
+                      <Loader2 size={20} className="animate-spin text-primary" aria-hidden="true" />
+                    ) : (
+                      <ChevronRight size={20} className="text-textSecondary" aria-hidden="true" />
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : isSearchingWallets ? (
+          <p className="flex items-center gap-3 rounded-xl border border-border p-4 text-textSecondary">
+            <Loader2 size={20} className="animate-spin" aria-hidden="true" />
+            Looking for wallets in this browser…
+          </p>
+        ) : (
+          <div>
+            <p className="mb-3 font-semibold">No Cardano wallet found in this browser</p>
+            <p className="mb-3 text-[15px] text-textSecondary">
+              Install one, then reload this page. On a phone, open GovCircle in the browser inside your wallet app.
+            </p>
+            <ul className="grid grid-cols-2 gap-2">
+              {SUGGESTED_WALLETS.map((wallet) => (
+                <li key={wallet.name}>
+                  <a
+                    href={wallet.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex min-h-11 items-center justify-between rounded-lg border border-border px-3 font-semibold transition-colors hover:border-primary hover:text-primary"
+                  >
+                    {wallet.name}
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
-        </div>
+        <p role="status" className={connectingName ? 'mt-3 text-[15px] text-textSecondary' : 'sr-only'}>
+          {connectingName && `Approve the request in ${connectingName} to continue.`}
+        </p>
 
-        {/* Footer */}
-        <div className="p-6 border-t border-border bg-surface-secondary/50 flex justify-end">
-            <button
-                onClick={handleConnectClick}
-                disabled={!selectedWallet}
-                className={`
-                    flex items-center gap-2 px-6 py-2.5 rounded-lg text-sm font-bold text-white transition-all
-                    ${selectedWallet 
-                        ? 'bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20' 
-                        : 'bg-border cursor-not-allowed text-textSecondary'
-                    }
-                `}
-            >
-                Connect & Enter
-                <ArrowRight size={16} />
-            </button>
-        </div>
+        <p className="mt-5 flex gap-3 rounded-xl bg-surface-secondary p-3 text-sm text-textSecondary">
+          <ShieldCheck size={18} className="mt-0.5 shrink-0 text-success" aria-hidden="true" />
+          GovCircle reads your address, balance and DRep key. It cannot move funds and will never ask for your recovery
+          phrase.
+        </p>
 
+        <button
+          type="button"
+          onClick={() => {
+            connectDemo();
+            close();
+          }}
+          className="mt-3 min-h-11 w-full rounded-lg text-[15px] font-semibold text-primary hover:underline"
+        >
+          Look around with a demo account
+        </button>
       </div>
     </div>
   );

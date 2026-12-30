@@ -9,16 +9,18 @@ import {
   ConstitutionContentAmendment,
   ConstitutionContentType
 } from '../../types';
-import { versionHistoryData } from '../../data/versionHistory';
+import { latestVersion } from '../../lib/versions';
+import { getConstitutionPath } from '../Amendment/AmendmentCard';
+import { useDialog } from './useDialog';
 
 // --- TYPES ---
 
 type AmendmentTarget = 'Rule' | 'Content';
 
 interface AmendmentModalProps {
-  isOpen: boolean;
   onClose: () => void;
-  onSave: (amendment: RuleAmendment | ConstitutionContentAmendment, type: AmendmentTarget) => void;
+  onSaveRule: (amendment: RuleAmendment) => void;
+  onSaveContent: (amendment: ConstitutionContentAmendment) => void;
 }
 
 // --- HELPER COMPONENTS ---
@@ -155,7 +157,7 @@ const SelectionTreeItem: React.FC<{
                  }}
                >
                  <Scale size={14} className="mt-0.5 shrink-0 opacity-50" />
-                 <span className="text-xs leading-snug line-clamp-2">{rule.content}</span>
+                 <span className="text-[13px] leading-snug line-clamp-2">{rule.content}</span>
                </div>
              );
           })}
@@ -179,7 +181,8 @@ const SelectionTreeItem: React.FC<{
 
 // --- MAIN MODAL ---
 
-export const AmendmentModal: React.FC<AmendmentModalProps> = ({ isOpen, onClose, onSave }) => {
+export const AmendmentModal: React.FC<AmendmentModalProps> = ({ onClose, onSaveRule, onSaveContent }) => {
+  const dialog = useDialog(true, onClose);
   // Config State
   const [targetType, setTargetType] = useState<AmendmentTarget>('Rule');
   const [actionType, setActionType] = useState<ActionType>('Edit');
@@ -200,7 +203,8 @@ export const AmendmentModal: React.FC<AmendmentModalProps> = ({ isOpen, onClose,
   });
 
   // Data Source
-  const constitution = versionHistoryData[0];
+  const constitution = latestVersion;
+  const pathTo = (contentId: number) => getConstitutionPath(contentId, constitution.constitutionContent);
 
   // Helper to find parent node in the tree
   const findParent = (items: ConstitutionContent[], childId: number): ConstitutionContent | null => {
@@ -293,7 +297,8 @@ export const AmendmentModal: React.FC<AmendmentModalProps> = ({ isOpen, onClose,
           }
         };
       }
-      onSave(payload, 'Rule');
+      const rule = (payload.baseRule ?? payload.revisedRule)!;
+      onSaveRule({ ...payload, path: `${pathTo(rule.constitutionContentId)} > Rule #${rule.order}` });
     } else {
       let payload: ConstitutionContentAmendment;
 
@@ -341,7 +346,9 @@ export const AmendmentModal: React.FC<AmendmentModalProps> = ({ isOpen, onClose,
           parentId: parentId
         };
       }
-      onSave(payload, 'Content');
+      const parentPath = payload.parentId === undefined ? '' : `${pathTo(payload.parentId)} > `;
+      const title = (payload.baseContent ?? payload.revisedContent)!.title;
+      onSaveContent({ ...payload, path: `${parentPath}${title}` });
     }
     onClose();
   };
@@ -362,8 +369,6 @@ export const AmendmentModal: React.FC<AmendmentModalProps> = ({ isOpen, onClose,
     return true;
   };
 
-  if (!isOpen) return null;
-
   // Determine effective Tree Mode
   // If we are Adding, we always want to select a Parent Content, so force mode='Content'
   const treeMode = (actionType === 'Add') ? 'Content' : targetType;
@@ -371,28 +376,28 @@ export const AmendmentModal: React.FC<AmendmentModalProps> = ({ isOpen, onClose,
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/60" onClick={onClose} />
 
       {/* Modal Content */}
-      <div className="relative w-full max-w-6xl h-[90vh] bg-surface-primary border border-border rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="amendment-title" tabIndex={-1} className="relative w-full max-w-6xl h-[92dvh] outline-none bg-surface-primary border border-border rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-border bg-surface-primary">
           <div>
-            <h2 className="text-xl font-bold text-textPrimary">Create Amendment</h2>
-            <p className="text-textSecondary text-sm">Draft a change to the Governance Constitution (v{constitution.meta.version})</p>
+            <h2 id="amendment-title" className="text-xl font-bold text-textPrimary">Add an amendment</h2>
+            <p className="text-textSecondary text-sm">You are changing version {constitution.meta.version} of the constitution.</p>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full text-textSecondary hover:text-textPrimary transition-colors">
+          <button aria-label="Close" onClick={onClose} className="p-2 hover:bg-hover rounded-full text-textSecondary hover:text-textPrimary transition-colors">
             <X size={24} />
           </button>
         </div>
 
         {/* Body - Split View */}
-        <div className="flex-1 flex overflow-hidden">
+        <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
           
           {/* LEFT: Tree Selector (No Header) */}
-          <div className="w-1/3 border-r border-border bg-surface-secondary flex flex-col">
-            <div className="flex-1 overflow-y-auto custom-scrollbar p-2">
+          <div className="h-[32%] md:h-auto md:w-2/5 shrink-0 border-b md:border-b-0 md:border-r border-border bg-surface-secondary flex flex-col">
+            <div className="flex-1 overflow-y-auto p-2">
                {/* Root Selector for Content Add */}
                {targetType === 'Content' && actionType === 'Add' && (
                  <div 
@@ -402,8 +407,8 @@ export const AmendmentModal: React.FC<AmendmentModalProps> = ({ isOpen, onClose,
                       ${isRootSelected ? 'bg-primary/20 border-primary/30 text-primary' : 'hover:bg-surface-primary text-textSecondary hover:text-textPrimary'}
                    `}
                  >
-                    <div className="p-1 rounded bg-white/10"><FileText size={14}/></div>
-                    <span className="font-bold uppercase text-xs">Constitution Root</span>
+                    <div className="p-1 rounded bg-hover"><FileText size={14}/></div>
+                    <span className="font-bold text-[13px]">Constitution Root</span>
                  </div>
                )}
 
@@ -420,26 +425,26 @@ export const AmendmentModal: React.FC<AmendmentModalProps> = ({ isOpen, onClose,
           </div>
 
           {/* RIGHT: Configuration */}
-          <div className="w-2/3 flex flex-col bg-surface-primary/50">
-            <div className="flex-1 overflow-y-auto custom-scrollbar p-8">
+          <div className="flex-1 min-w-0 min-h-0 flex flex-col bg-surface-primary">
+            <div className="flex-1 overflow-y-auto p-5 sm:p-8">
                
                {/* Step 1: Configuration */}
                <div className="mb-6">
                   
                   <div className="flex flex-col gap-4 mb-6">
                     {/* Row 1: Amendment Type */}
-                    <div className="flex items-center">
-                        <label className="w-32 text-xs font-bold text-textSecondary uppercase">Amendment Type:</label>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="w-24 text-sm font-semibold">Change a</span>
                         <div className="bg-surface-secondary p-1 rounded-lg flex border border-border">
                             <button 
                               onClick={() => { setTargetType('Rule'); setSelectedItem(null); setIsRootSelected(false); }}
-                              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${targetType === 'Rule' ? 'bg-primary text-white shadow-lg' : 'text-textSecondary hover:text-textPrimary'}`}
+                              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${targetType === 'Rule' ? 'bg-primary text-onPrimary' : 'text-textSecondary hover:text-textPrimary'}`}
                             >
                               <div className="flex items-center gap-2"><Scale size={16}/> Rule</div>
                             </button>
                             <button 
                               onClick={() => { setTargetType('Content'); setSelectedItem(null); setIsRootSelected(false); }}
-                              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${targetType === 'Content' ? 'bg-primary text-white shadow-lg' : 'text-textSecondary hover:text-textPrimary'}`}
+                              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${targetType === 'Content' ? 'bg-primary text-onPrimary' : 'text-textSecondary hover:text-textPrimary'}`}
                             >
                               <div className="flex items-center gap-2"><FileText size={16}/> Content</div>
                             </button>
@@ -447,24 +452,24 @@ export const AmendmentModal: React.FC<AmendmentModalProps> = ({ isOpen, onClose,
                     </div>
 
                     {/* Row 2: Action Type */}
-                    <div className="flex items-center">
-                        <label className="w-32 text-xs font-bold text-textSecondary uppercase">Action Type:</label>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="w-24 text-sm font-semibold">Action</span>
                         <div className="bg-surface-secondary p-1 rounded-lg flex border border-border">
                             <button 
                               onClick={() => { setActionType('Edit'); setIsRootSelected(false); setSelectedItem(null); }}
-                              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${actionType === 'Edit' ? 'bg-blue-600 text-white' : 'text-textSecondary hover:text-textPrimary'}`}
+                              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${actionType === 'Edit' ? 'bg-primary text-onPrimary' : 'text-textSecondary hover:text-textPrimary'}`}
                             >
                               <div className="flex items-center gap-2"><Edit2 size={16}/> Edit</div>
                             </button>
                             <button 
                               onClick={() => { setActionType('Add'); setSelectedItem(null); setIsRootSelected(false); }}
-                              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${actionType === 'Add' ? 'bg-emerald-600 text-white' : 'text-textSecondary hover:text-textPrimary'}`}
+                              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${actionType === 'Add' ? 'bg-primary text-onPrimary' : 'text-textSecondary hover:text-textPrimary'}`}
                             >
                               <div className="flex items-center gap-2"><Plus size={16}/> Add</div>
                             </button>
                             <button 
                               onClick={() => { setActionType('Remove'); setIsRootSelected(false); setSelectedItem(null); }}
-                              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${actionType === 'Remove' ? 'bg-rose-600 text-white' : 'text-textSecondary hover:text-textPrimary'}`}
+                              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${actionType === 'Remove' ? 'bg-primary text-onPrimary' : 'text-textSecondary hover:text-textPrimary'}`}
                             >
                               <div className="flex items-center gap-2"><Trash2 size={16}/> Remove</div>
                             </button>
@@ -476,21 +481,21 @@ export const AmendmentModal: React.FC<AmendmentModalProps> = ({ isOpen, onClose,
                {/* Step 2: Context & Form */}
                <div>
                   {/* Context Card */}
-                  <div className={`p-4 rounded-lg mb-6 ${selectedItem || isRootSelected ? 'bg-primary/10' : 'bg-orange-500/10'}`}>
+                  <div className={`p-4 rounded-lg mb-6 ${selectedItem || isRootSelected ? 'bg-primary/10' : 'bg-warning/10'}`}>
                       {!selectedItem && !isRootSelected ? (
-                        <div className="flex items-center gap-2 text-orange-400">
+                        <div className="flex items-center gap-2 text-warning">
                            <AlertTriangle size={18} />
-                           <span className="text-sm font-medium">Please select a {actionType === 'Add' ? 'Parent Content' : targetType} from the Explorer on the left.</span>
+                           <span className="text-sm font-medium">Please select a {actionType === 'Add' ? 'part to add to' : targetType === 'Rule' ? 'rule' : 'part'} from the list.</span>
                         </div>
                       ) : (
                         <div>
-                           <div className="text-xs text-primary font-bold uppercase mb-1">
-                             {actionType === 'Add' ? `Adding to Parent ${isRootSelected ? 'Root' : selectedType}` : `Base ${selectedType}`}
+                           <div className="text-[13px] text-primary font-bold mb-1">
+                             {actionType === 'Add' ? 'Adding to' : 'Current text'}
                            </div>
                            <div className="text-textPrimary font-medium line-clamp-2">
-                             {isRootSelected ? 'Constitution Root' : (selectedType === 'Content' ? selectedItem.title : selectedItem.content)}
+                             {isRootSelected ? 'Top level of the constitution' : (selectedType === 'Content' ? selectedItem.title : selectedItem.content)}
                            </div>
-                           {!isRootSelected && selectedItem.order && <div className="text-xs text-textSecondary mt-1 font-mono">Order: {selectedItem.order}</div>}
+                           {!isRootSelected && selectedItem.order && <div className="text-[13px] text-textSecondary mt-1">Position {selectedItem.order}</div>}
                         </div>
                       )}
                   </div>
@@ -500,15 +505,15 @@ export const AmendmentModal: React.FC<AmendmentModalProps> = ({ isOpen, onClose,
                       
                       {/* Reason Field */}
                       <div>
-                        <label className="block text-xs font-bold text-textSecondary uppercase mb-1">Reason for Change (Required)</label>
-                        <textarea 
+                        <label htmlFor="amendment-field-1" className="block text-sm font-semibold mb-1">Reason, 10 to 70 characters</label>
+                        <textarea id="amendment-field-1" 
                           value={formData.reason}
                           onChange={(e) => setFormData({...formData, reason: e.target.value})}
-                          placeholder="Describe why this amendment is necessary (10-70 chars)..."
-                          className="w-full bg-surface-secondary border border-border rounded-lg p-3 text-sm text-textPrimary focus:border-primary focus:outline-none min-h-[80px]"
+                          placeholder="Why is this needed?"
+                          className="field min-h-24"
                           maxLength={70}
                         />
-                        <div className="text-right text-[10px] text-textSecondary mt-1">{formData.reason.length}/70</div>
+                        <div className="text-right text-[13px] text-textSecondary mt-1">{formData.reason.length}/70</div>
                       </div>
 
                       {/* Fields for EDIT and ADD */}
@@ -519,22 +524,22 @@ export const AmendmentModal: React.FC<AmendmentModalProps> = ({ isOpen, onClose,
                            {targetType === 'Content' && (
                               <>
                                 <div>
-                                  <label className="block text-xs font-bold text-textSecondary uppercase mb-1">Title</label>
-                                  <input 
+                                  <label htmlFor="amendment-field-2" className="block text-sm font-semibold mb-1">Title</label>
+                                  <input id="amendment-field-2" 
                                     type="text"
                                     value={formData.title}
                                     onChange={(e) => setFormData({...formData, title: e.target.value})}
-                                    className="w-full bg-surface-secondary border border-border rounded-lg p-3 text-sm text-textPrimary focus:border-primary focus:outline-none"
+                                    className="field"
                                   />
                                 </div>
                                 {/* Merged Row for Type and Order */}
                                 <div className="flex gap-4">
                                   <div className="flex-1">
-                                    <label className="block text-xs font-bold text-textSecondary uppercase mb-1">Type</label>
-                                    <select 
+                                    <label htmlFor="amendment-field-3" className="block text-sm font-semibold mb-1">Type</label>
+                                    <select id="amendment-field-3" 
                                         value={formData.type}
                                         onChange={(e) => setFormData({...formData, type: e.target.value as ConstitutionContentType})}
-                                        className="w-full bg-surface-secondary border border-border rounded-lg p-3 text-sm text-textPrimary focus:border-primary focus:outline-none"
+                                        className="field"
                                     >
                                         <option value="Article">Article</option>
                                         <option value="Section">Section</option>
@@ -544,12 +549,12 @@ export const AmendmentModal: React.FC<AmendmentModalProps> = ({ isOpen, onClose,
                                     </select>
                                   </div>
                                   <div className="flex-1">
-                                    <label className="block text-xs font-bold text-textSecondary uppercase mb-1">Priority Order</label>
-                                    <input 
+                                    <label htmlFor="amendment-field-4" className="block text-sm font-semibold mb-1">Position</label>
+                                    <input id="amendment-field-4" 
                                         type="number"
                                         value={formData.order}
                                         onChange={(e) => setFormData({...formData, order: parseInt(e.target.value) || 0})}
-                                        className="w-full bg-surface-secondary border border-border rounded-lg p-3 text-sm text-textPrimary focus:border-primary focus:outline-none"
+                                        className="field"
                                     />
                                   </div>
                                 </div>
@@ -560,20 +565,20 @@ export const AmendmentModal: React.FC<AmendmentModalProps> = ({ isOpen, onClose,
                            {targetType === 'Rule' && (
                               <>
                                 <div>
-                                    <label className="block text-xs font-bold text-textSecondary uppercase mb-1">Rule Content</label>
-                                    <textarea 
+                                    <label htmlFor="amendment-field-5" className="block text-sm font-semibold mb-1">Rule text</label>
+                                    <textarea id="amendment-field-5" 
                                         value={formData.content}
                                         onChange={(e) => setFormData({...formData, content: e.target.value})}
-                                        className="w-full bg-surface-secondary border border-border rounded-lg p-3 text-sm text-textPrimary focus:border-primary focus:outline-none min-h-[100px]"
+                                        className="field min-h-24"
                                     />
                                 </div>
                                 <div>
-                                  <label className="block text-xs font-bold text-textSecondary uppercase mb-1">Priority Order</label>
-                                  <input 
+                                  <label htmlFor="amendment-field-6" className="block text-sm font-semibold mb-1">Position</label>
+                                  <input id="amendment-field-6" 
                                     type="number"
                                     value={formData.order}
                                     onChange={(e) => setFormData({...formData, order: parseInt(e.target.value) || 0})}
-                                    className="w-full bg-surface-secondary border border-border rounded-lg p-3 text-sm text-textPrimary focus:border-primary focus:outline-none"
+                                    className="field"
                                   />
                                 </div>
                               </>
@@ -583,10 +588,10 @@ export const AmendmentModal: React.FC<AmendmentModalProps> = ({ isOpen, onClose,
 
                       {/* Remove Warning */}
                       {actionType === 'Remove' && (
-                         <div className="p-4 bg-red-500/10 rounded-lg text-red-400 text-sm flex items-start gap-2">
+                         <div className="p-4 bg-error/10 rounded-lg text-error text-sm flex items-start gap-2">
                              <AlertTriangle size={18} className="shrink-0 mt-0.5" />
                             <div>
-                                <strong className="font-bold">Warning:</strong> You are about to remove this {targetType}. 
+                                <strong className="font-bold">Warning:</strong> This removes the selected {targetType === 'Rule' ? 'rule' : 'part'}. 
                                 {targetType === 'Content' && " Ensure all child rules and contents have been removed first, otherwise this amendment may be invalid."}
                             </div>
                          </div>
@@ -599,7 +604,7 @@ export const AmendmentModal: React.FC<AmendmentModalProps> = ({ isOpen, onClose,
             <div className="p-6 border-t border-border bg-surface-primary flex justify-end gap-3">
               <button 
                 onClick={onClose} 
-                className="px-6 py-2 rounded-lg text-sm font-medium bg-surface-secondary text-textPrimary hover:bg-surface-secondary/80 shadow-sm border border-transparent hover:border-border transition-colors"
+                className="px-6 py-2 rounded-lg text-sm font-medium bg-surface-secondary text-textPrimary hover:bg-surface-secondary/80 border border-transparent hover:border-border transition-colors"
               >
                 Cancel
               </button>
@@ -607,14 +612,14 @@ export const AmendmentModal: React.FC<AmendmentModalProps> = ({ isOpen, onClose,
                 onClick={handleSave}
                 disabled={!isFormValid()}
                 className={`
-                   px-6 py-2 rounded-lg text-sm font-bold shadow-lg transition-all
+                   px-6 py-2 rounded-lg text-sm font-bold transition-all
                    ${isFormValid() 
-                        ? 'bg-primary text-white hover:bg-primary/90' 
-                        : 'bg-surface-secondary text-textSecondary cursor-not-allowed shadow-none'
+                        ? 'bg-primary text-onPrimary hover:bg-primary/90' 
+                        : 'bg-surface-secondary text-textSecondary cursor-not-allowed'
                    }
                 `}
               >
-                Save Amendment
+                Add amendment
               </button>
             </div>
           </div>

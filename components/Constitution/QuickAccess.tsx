@@ -1,108 +1,67 @@
-
 import React, { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { ConstitutionContent } from '../../types';
-import { ChevronRight, ChevronDown } from 'lucide-react';
 
-interface QuickAccessProps {
+interface ListProps {
   items: ConstitutionContent[];
-  onNavigate: (id: string) => void;
-  activeId?: string;
-}
-
-interface QuickAccessListProps {
-  items: ConstitutionContent[];
-  depth: number;
   activeId?: string;
   onNavigate: (id: string) => void;
+  depth?: number;
 }
 
-const QuickAccessList: React.FC<QuickAccessListProps> = ({ items, depth, activeId, onNavigate }) => {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-
-  const toggleExpand = (id: string) => {
-    setExpandedId(prev => prev === id ? null : id);
-  };
+const ContentsList: React.FC<ListProps> = ({ items, activeId, onNavigate, depth = 0 }) => {
+  const [expandedId, setExpandedId] = useState<number | null>(null);
 
   return (
-    <div className={`transition-all duration-270 ease-in-out`}>
-      {items.map(item => {
-        const hasChildren = item.children && item.children.length > 0;
-        const itemIdStr = item.id.toString();
-        const isExpanded = expandedId === itemIdStr;
-        const isActive = activeId === itemIdStr;
-
+    <ul className={depth > 0 ? 'ml-3 border-l border-border pl-1' : ''}>
+      {items.map((item) => {
+        const isExpanded = expandedId === item.id;
+        const isActive = activeId === String(item.id);
         return (
-          <div key={item.id} className="select-none">
-             <div 
-                className={`
-                  group flex items-center justify-between py-1.5 px-2 rounded-md cursor-pointer transition-colors duration-200
-                  ${isActive ? 'bg-primary/20 text-primary' : 'text-textSecondary hover:text-primary hover:bg-surface-primary'}
-                `}
-                style={{ paddingLeft: `${depth * 12 + 8}px` }}
-                onClick={() => onNavigate(itemIdStr)}
+          <li key={item.id}>
+            <div className={`flex items-start rounded-md ${isActive ? 'bg-primary/10 text-primary' : 'hover:bg-hover'}`}>
+              <button
+                type="button"
+                aria-current={isActive ? 'location' : undefined}
+                onClick={() => onNavigate(String(item.id))}
+                className="min-h-10 flex-1 px-2 py-2 text-left text-[15px] leading-snug"
               >
-                <span className="text-sm truncate font-medium flex-1 mr-2">{item.title}</span>
-                {hasChildren && (
-                  <button 
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleExpand(itemIdStr);
-                    }}
-                    className={`
-                      p-0.5 rounded hover:bg-white/10 text-textSecondary transition-transform duration-270
-                    `}
-                  >
-                    {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                  </button>
-                )}
-              </div>
-
-              {/* Recursive List */}
-              <div 
-                className={`
-                  overflow-hidden transition-all duration-270 ease-in-out 
-                  ${isExpanded ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0'}
-                `}
-              >
-                {hasChildren && (
-                  <QuickAccessList 
-                    items={item.children} 
-                    depth={depth + 1} 
-                    activeId={activeId}
-                    onNavigate={onNavigate}
-                  />
-                )}
-              </div>
-          </div>
+                {item.title}
+              </button>
+              {item.children.length > 0 && (
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  aria-label={`Show parts of ${item.title}`}
+                  onClick={() => setExpandedId(isExpanded ? null : item.id)}
+                  className="flex size-10 shrink-0 items-center justify-center text-textSecondary"
+                >
+                  <ChevronDown size={17} className={`transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                </button>
+              )}
+            </div>
+            {isExpanded && (
+              <ContentsList items={item.children} activeId={activeId} onNavigate={onNavigate} depth={depth + 1} />
+            )}
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 };
 
-export const QuickAccess: React.FC<QuickAccessProps> = ({ items, onNavigate, activeId }) => {
-  return (
-    <div className="w-full">
-      <h3 className="text-lg font-light text-textPrimary mb-4 px-2 tracking-wide">Contents</h3>
-      
-      <div className="pl-3">
-        {/* Preamble Link */}
-        <div 
-          className="text-sm font-medium text-textSecondary hover:text-primary hover:bg-surface-primary py-1.5 px-2 rounded-md cursor-pointer mb-2"
-          onClick={() => onNavigate('preamble')}
-        >
-          Preamble
-        </div>
-
-        <div className="space-y-1">
-          <QuickAccessList 
-            items={items} 
-            depth={0} 
-            activeId={activeId}
-            onNavigate={onNavigate}
-          />
-        </div>
-      </div>
-    </div>
-  );
-};
+export const QuickAccess: React.FC<Omit<ListProps, 'depth'>> = ({ items, activeId, onNavigate }) => (
+  <nav aria-label="Contents">
+    <button
+      type="button"
+      aria-current={activeId === 'preamble' ? 'location' : undefined}
+      onClick={() => onNavigate('preamble')}
+      className={`min-h-10 w-full rounded-md px-2 py-2 text-left text-[15px] ${
+        activeId === 'preamble' ? 'bg-primary/10 text-primary' : 'hover:bg-hover'
+      }`}
+    >
+      Preamble
+    </button>
+    <ContentsList items={items} activeId={activeId} onNavigate={onNavigate} />
+  </nav>
+);

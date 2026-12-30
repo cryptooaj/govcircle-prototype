@@ -1,243 +1,150 @@
-
-import React, { useState, useEffect } from 'react';
-import { Plus, Upload } from 'lucide-react';
+import React, { useState } from 'react';
+import { Plus } from 'lucide-react';
+import { AmendmentSection } from '../components/Amendment/AmendmentSection';
+import { CircleMark } from '../components/Brand/CircleMark';
+import { Button } from '../components/Button/Button';
+import { Card } from '../components/Card/Card';
+import { EventCard } from '../components/Event/EventCard';
 import { AmendmentModal } from '../components/Modals/AmendmentModal';
 import { EventModal } from '../components/Modals/EventModal';
-import { RuleAmendment, ConstitutionContentAmendment, OpinionEvent, EventStatus, OpinionStatus } from '../types';
-import { Button } from '../components/Button/Button';
-import { EventCarousel } from '../components/Event/EventCarousel';
-import { AmendmentSection } from '../components/Amendment/AmendmentSection';
+import { PageHeader } from '../components/Page/PageHeader';
+import { useUser } from '../contexts/UserContext';
 import { draftOpinion } from '../data/draftOpinion';
 import { opinionData } from '../data/opinions';
-import { useUser } from '../contexts/UserContext';
 
-interface NewOpinionPageProps {
-  onPublish?: () => void;
-}
+const EMPTY_DRAFT = { intent: '', ruleAmendments: [], constitutionContentAmendments: [], events: [] };
 
-export const NewOpinionPage: React.FC<NewOpinionPageProps> = ({ onPublish }) => {
-  const { user } = useUser();
-  
-  // Init state from draftOpinion (persisted object)
-  const [intent, setIntent] = useState(draftOpinion.intent || '');
-  const [ruleAmendments, setRuleAmendments] = useState<RuleAmendment[]>(draftOpinion.ruleAmendments || []);
-  const [contentAmendments, setContentAmendments] = useState<ConstitutionContentAmendment[]>(draftOpinion.constitutionContentAmendments || []);
-  const [events, setEvents] = useState<OpinionEvent[]>(draftOpinion.events || []);
+export const NewOpinionPage: React.FC<{ onPublish: () => void }> = ({ onPublish }) => {
+  const { user, setWalletModalOpen } = useUser();
+  const [intent, setIntent] = useState(draftOpinion.intent);
+  const [ruleAmendments, setRuleAmendments] = useState(draftOpinion.ruleAmendments);
+  const [contentAmendments, setContentAmendments] = useState(draftOpinion.constitutionContentAmendments);
+  const [events, setEvents] = useState(draftOpinion.events);
+  const [openModal, setOpenModal] = useState<'amendment' | 'event' | null>(null);
+  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
 
-  // UI State
-  const [isAmendmentModalOpen, setIsAmendmentModalOpen] = useState(false);
-  const [isEventModalOpen, setIsEventModalOpen] = useState(false);
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-lg py-10 text-center">
+        <CircleMark className="mx-auto mb-6 size-32 text-primary" />
+        <h1 className="text-3xl font-extrabold tracking-tight">Connect to write an opinion</h1>
+        <p className="mt-3 mb-6 text-textSecondary">Opinions are published under your wallet, so readers know who is speaking.</p>
+        <Button onClick={() => setWalletModalOpen(true)}>Connect wallet</Button>
+      </div>
+    );
+  }
 
-  // Update draft owner if user is logged in
-  useEffect(() => {
-    if (user) {
-        draftOpinion.owner = user;
+  const content = { intent: intent.trim(), ruleAmendments, constitutionContentAmendments: contentAmendments, events };
+
+  const saveDraft = () => {
+    Object.assign(draftOpinion, content);
+    setMessage({ text: 'Draft saved until you close or reload this tab.', isError: false });
+  };
+
+  const publish = () => {
+    if (!content.intent) {
+      setMessage({ text: 'Write what you want to change and why before you publish.', isError: true });
+      document.getElementById('intent')?.focus();
+      return;
     }
-  }, [user]);
-
-  // Handlers
-  const handleSaveAmendment = (payload: any, type: 'Rule' | 'Content') => {
-      if (type === 'Rule') {
-          setRuleAmendments([...ruleAmendments, payload]);
-      } else {
-          setContentAmendments([...contentAmendments, payload]);
-      }
+    const now = Date.now();
+    const today = new Date(now).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    opinionData.unshift({
+      ...content,
+      id: `op-${now}`,
+      owner: { username: user.username, handle: user.handle, avatar: user.avatar, roles: user.roles },
+      status: 'Live',
+      comments: [],
+      createdDate: today,
+      createdTimestamp: now,
+      updatedDate: today,
+      updatedTimestamp: now,
+      isMine: true,
+    });
+    Object.assign(draftOpinion, EMPTY_DRAFT);
+    onPublish();
   };
-
-  const handleSaveEvent = (event: OpinionEvent) => {
-      setEvents([...events, event]);
-  };
-
-  const handleDeleteRuleAmendment = (index: number) => {
-      setRuleAmendments(ruleAmendments.filter((_, i) => i !== index));
-  };
-
-  const handleDeleteContentAmendment = (index: number) => {
-      setContentAmendments(contentAmendments.filter((_, i) => i !== index));
-  };
-
-  const handleDeleteEvent = (id: string) => {
-      setEvents(events.filter(e => e.id !== id));
-  };
-
-  // Handle Cancel Event
-  const handleCancelEvent = (id: string) => {
-    setEvents(events.map(e => 
-        e.id === id ? { ...e, status: 'Canceled' as EventStatus } : e
-    ));
-  };
-
-  // Only saves to the draft object in memory/file, does not publish
-  const handleSaveDraft = () => {
-      draftOpinion.intent = intent;
-      draftOpinion.ruleAmendments = ruleAmendments;
-      draftOpinion.constitutionContentAmendments = contentAmendments;
-      draftOpinion.events = events;
-      draftOpinion.status = "Draft";
-      if (user) draftOpinion.owner = user;
-
-      alert("Draft saved successfully!");
-  };
-
-  // Publishes to global state, clears draft, and redirects
-  const handlePublishOpinion = () => {
-      if (!user) {
-          alert("You must be connected to publish.");
-          return;
-      }
-
-      // Construct the final opinion object from current state
-      const newOpinion = {
-          ...draftOpinion,
-          intent, 
-          ruleAmendments,
-          constitutionContentAmendments: contentAmendments,
-          events,
-          owner: user, // Ensure current user is owner
-          // Assign dynamic/final fields
-          id: `op-${Date.now()}`,
-          createdDate: new Date().toLocaleDateString(),
-          createdTimestamp: Date.now(),
-          updatedDate: new Date().toLocaleDateString(),
-          updatedTimestamp: Date.now(),
-          status: 'Live' as OpinionStatus
-      };
-      
-      // Save to main data
-      opinionData.unshift(newOpinion as any); 
-      
-      // RESET DRAFT TO EMPTY
-      draftOpinion.intent = "";
-      draftOpinion.ruleAmendments = [];
-      draftOpinion.constitutionContentAmendments = [];
-      draftOpinion.events = [];
-      draftOpinion.status = "Draft";
-
-      // Reset Local UI State
-      setIntent("");
-      setRuleAmendments([]);
-      setContentAmendments([]);
-      setEvents([]);
-
-      if (onPublish) {
-          onPublish();
-      } else {
-          alert("Opinion Published Successfully!");
-      }
-  };
-
-  const displayOwner = user || draftOpinion.owner;
 
   return (
-    <div className="w-full mx-auto p-5 min-h-screen flex flex-col">
-      <AmendmentModal 
-        isOpen={isAmendmentModalOpen} 
-        onClose={() => setIsAmendmentModalOpen(false)}
-        onSave={handleSaveAmendment}
-      />
+    <>
+      {openModal === 'amendment' && (
+        <AmendmentModal
+          onClose={() => setOpenModal(null)}
+          onSaveRule={(amendment) => setRuleAmendments([...ruleAmendments, amendment])}
+          onSaveContent={(amendment) => setContentAmendments([...contentAmendments, amendment])}
+        />
+      )}
+      {openModal === 'event' && (
+        <EventModal onClose={() => setOpenModal(null)} onSave={(event) => setEvents([...events, event])} />
+      )}
 
-      <EventModal 
-        isOpen={isEventModalOpen}
-        onClose={() => setIsEventModalOpen(false)}
-        onSave={handleSaveEvent}
-      />
+      <PageHeader title="Write an opinion" description="Say what should change, then link it to the exact text you would amend." />
 
-      {/* Header */}
-      <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-8 gap-4">
-        <div>
-            <h1 className="text-3xl font-bold text-textPrimary mb-2 tracking-tight">Create New Opinion</h1>
-            <p className="text-textSecondary text-sm max-w-2xl">
-                Draft a new proposal. Link amendments to the current constitution to suggest changes.
-            </p>
-        </div>
-        {displayOwner && (
-            <div className="flex items-center gap-3 bg-surface-primary border border-border rounded-full px-4 py-2">
-                <img src={displayOwner.avatar} className="w-8 h-8 rounded-full bg-slate-800" />
-                <div className="text-sm">
-                    <span className="text-textSecondary block text-[10px] uppercase font-bold">Posting as</span>
-                    <span className="text-textPrimary font-bold">{displayOwner.username}</span>
-                </div>
+      <div className="space-y-5">
+        <div className="grid items-start grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[1.5fr_1fr]">
+          <Card>
+            <label htmlFor="intent" className="text-xl font-bold">
+              What do you want to change, and why?
+            </label>
+            <textarea
+              id="intent"
+              value={intent}
+              onChange={(event) => {
+                setIntent(event.target.value);
+                setMessage(null);
+              }}
+              placeholder="The problem you see, what you propose, and who it helps"
+              className="field mt-3 min-h-64 resize-y leading-relaxed"
+            />
+          </Card>
+          <Card>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-xl font-bold">Events</h2>
+              <Button variant="secondary" iconLeft={<Plus size={17} />} onClick={() => setOpenModal('event')}>
+                Add event
+              </Button>
             </div>
-        )}
-      </div>
-
-      {/* TOP ROW: Intent & Events */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
-        
-        {/* LEFT COLUMN: Intent (Col Span 7) */}
-        <div className="lg:col-span-7">
-            <div className="bg-surface-primary rounded-xl p-6 h-full border-none">
-                <h3 className="text-lg font-bold text-textPrimary mb-4">1. Define Your Intent</h3>
-                <div>
-                    <label className="block text-xs font-bold text-textSecondary uppercase mb-2">Opinion Intent</label>
-                    <textarea 
-                        value={intent}
-                        onChange={(e) => setIntent(e.target.value)}
-                        placeholder="Explain the philosophy and reasoning behind your proposed changes..."
-                        className="w-full h-80 bg-surface-secondary border-none rounded-lg p-4 text-sm text-textPrimary focus:outline-none resize-none leading-relaxed"
-                    />
-                </div>
+            {events.length === 0 && (
+              <p className="mt-3 text-textSecondary">Optional. Invite people to a call or a live session about your idea.</p>
+            )}
+            <div className="mt-4 space-y-4 empty:hidden">
+              {events.map((event) => (
+                <EventCard
+                  key={event.id}
+                  event={event}
+                  onDelete={() => setEvents(events.filter((other) => other !== event))}
+                  onCancel={() =>
+                    setEvents(events.map((other) => (other === event ? { ...event, status: 'Canceled' } : other)))
+                  }
+                />
+              ))}
             </div>
+          </Card>
         </div>
 
-        {/* RIGHT COLUMN: Events (Col Span 5) */}
-        <div className="lg:col-span-5">
-            <div className="bg-surface-primary rounded-xl p-6 h-full flex flex-col border-none">
-                <div className="flex flex-col sm:flex-row items-center justify-between mb-6 gap-4">
-                    <h3 className="text-lg font-bold text-textPrimary">2. Events</h3>
-                    <Button 
-                        onClick={() => setIsEventModalOpen(true)} 
-                        iconLeft={<Plus size={16} className="group-hover:rotate-90 transition-transform duration-300" />} 
-                        className="text-xs px-3 group"
-                    >
-                        Add Event
-                    </Button>
-                </div>
-                
-                {/* Carousel */}
-                <div className="flex-1 w-full min-h-[320px]">
-                    <EventCarousel 
-                        events={events} 
-                        onDelete={handleDeleteEvent}
-                        onCancel={handleCancelEvent}
-                        hideAttendanceButton={true}
-                    />
-                </div>
-            </div>
+        <AmendmentSection
+          ruleAmendments={ruleAmendments}
+          contentAmendments={contentAmendments}
+          readOnly={false}
+          onAdd={() => setOpenModal('amendment')}
+          onDeleteRule={(index) => setRuleAmendments(ruleAmendments.filter((_, i) => i !== index))}
+          onDeleteContent={(index) => setContentAmendments(contentAmendments.filter((_, i) => i !== index))}
+        />
+
+        <div className="flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center">
+          <p className="flex items-center gap-2 text-textSecondary">
+            <img src={user.avatar} alt="" className="size-8 rounded-full border border-border" />
+            Posting as <strong className="text-textPrimary">{user.username}</strong>
+          </p>
+          <p role="status" className={`sm:mr-2 sm:ml-auto ${message?.isError ? 'text-error' : 'text-success'}`}>
+            {message?.text}
+          </p>
+          <Button variant="secondary" onClick={saveDraft}>
+            Save draft
+          </Button>
+          <Button onClick={publish}>Publish opinion</Button>
         </div>
       </div>
-
-      {/* BOTTOM ROW: Amendments */}
-      <div className="flex-1 mb-8">
-          <AmendmentSection 
-             ruleAmendments={ruleAmendments}
-             contentAmendments={contentAmendments}
-             readOnly={false}
-             onAdd={() => setIsAmendmentModalOpen(true)}
-             onDeleteRule={handleDeleteRuleAmendment}
-             onDeleteContent={handleDeleteContentAmendment}
-          />
-      </div>
-
-      {/* Footer */}
-      <div className="pt-6 border-t border-border flex items-center justify-between">
-           <div className="text-sm text-textSecondary">
-               Drafting as <span className="text-textPrimary font-bold">{displayOwner?.username}</span>
-           </div>
-           
-           <div className="flex items-center gap-3">
-               <Button onClick={handleSaveDraft} variant="secondary" className="px-6 py-3 text-base border-none bg-surface-primary hover:bg-surface-secondary">
-                   Save Opinion
-               </Button>
-               <Button 
-                   onClick={handlePublishOpinion} 
-                   className="px-8 py-3 text-base shadow-xl shadow-primary/20 group"
-                   iconLeft={<Upload size={18} className="transition-transform duration-300 group-hover:scale-105" />}
-               >
-                   Publish Opinion
-               </Button>
-           </div>
-      </div>
-    </div>
+    </>
   );
 };

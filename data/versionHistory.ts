@@ -5,7 +5,7 @@ export const versionHistoryData: Constitution[] = [
   {
     id: "v-1",
     meta: {
-      title: "Cardano Blockchain Ecosystem Constitution — Version 1.0 (Interium)",
+      title: "Cardano Blockchain Ecosystem Constitution — Version 1.0 (Interim)",
       version: 1,
       submissionTx: "c882f194684d672316212f01efc6d28177e8965b7cd6956981fe37cc6715961e",
       deposit: 100000,
@@ -321,7 +321,7 @@ export const versionHistoryData: Constitution[] = [
       "type": "Article",
       "order": 4,
       "children": [
-        { "id": 28, "title": "Section 1- Blockchaon Is good we all love it", "type": "Section", "order": 1, "children": [] },
+        { "id": 28, "title": "Section 1", "type": "Section", "order": 1, "children": [] },
         { "id": 29, "title": "Section 2", "type": "Section", "order": 2, "children": [] },
         { "id": 30, "title": "Section 3", "type": "Section", "order": 3, "children": [] },
         { "id": 31, "title": "Section 4", "type": "Section", "order": 4, "children": [] },
@@ -625,7 +625,7 @@ export const versionHistoryData: Constitution[] = [
     }
   ],
   "rules": [
-    { "id": 1, "constitutionContentId": 2, "content": "These below Tenets shall guide all participants of the Cardano Community, including the Constitutional Committee, and proposed governance actions shall be evaluated in accordance with these Tenets. The order in which the below Tenets appear is not intended to represent a priority among Tenets. like anyone cares what is actualy is happening here", "order": 1 },
+    { "id": 1, "constitutionContentId": 2, "content": "These below Tenets shall guide all participants of the Cardano Community, including the Constitutional Committee, and proposed governance actions shall be evaluated in accordance with these Tenets. The order in which the below Tenets appear is not intended to represent a priority among Tenets.", "order": 1 },
     { "id": 2, "constitutionContentId": 3, "content": "Transactions on the Cardano Blockchain shall be processed reliably, without unreasonable delay or censorship, and shall serve their intended purpose.", "order": 1 },
     { "id": 3, "constitutionContentId": 4, "content": "The cost of transactions on the Cardano Blockchain shall be predictable and not unreasonable.", "order": 1 },
     { "id": 4, "constitutionContentId": 5, "content": "Anyone desiring to develop and deploy applications on the Cardano Blockchain shall not unreasonably be prevented from developing and deploying such applications as intended.", "order": 1 },

@@ -1,83 +1,57 @@
-
-import React, { useState } from 'react';
+import React from 'react';
+import { ArrowRight } from 'lucide-react';
+import { shortTitle } from '../../lib/versions';
 import { Constitution } from '../../types';
 import { VotingBar } from '../Voting/VotingBar';
 
 interface ConstitutionVersionCardProps {
   version: Constitution;
   onClick: (version: Constitution) => void;
-  isLargestEpoch?: boolean;
+  isLatest?: boolean;
 }
 
-export const ConstitutionVersionCard: React.FC<ConstitutionVersionCardProps> = ({ version, onClick, isLargestEpoch = false }) => {
-  
-  // Truncate logic for Tx Hash: c882f19468...15961e
-  const formatTxHash = (hash: string) => {
-    if (!hash || hash.length < 16) return hash;
-    return `${hash.substring(0, 10)}...${hash.substring(hash.length - 6)}`;
-  };
+export const ConstitutionVersionCard: React.FC<ConstitutionVersionCardProps> = ({ version, onClick, isLatest }) => {
+  const { meta } = version;
+  const facts = [
+    ['Enacted', `Epoch ${meta.enactedEpoch}`],
+    ['In force', meta.liveness],
+    ['Deposit', `${meta.deposit.toLocaleString('en-US')} ADA`],
+  ];
 
   return (
-    <div 
-        className={`
-            bg-surface-primary rounded-xl p-0 overflow-hidden transition-all duration-270 group
-            hover:bg-black/10 dark:hover:bg-white/5
-            ${isLargestEpoch ? 'border-l-2 border-l-primary' : ''}
-        `}
-    >
-        <div className="flex flex-col md:flex-row items-stretch">
-            
-            {/* Column 1: Title (20% on desktop) */}
-            <div className="md:w-[20%] p-6 flex flex-col justify-center items-center text-center gap-3">
-                <div className="flex items-center gap-3 justify-center">
-                     <span 
-                        className="text-lg font-bold text-textPrimary hover:text-primary transition-colors cursor-pointer text-center" 
-                        onClick={() => onClick(version)}
-                     >
-                        {version.meta.title}
-                     </span>
-                </div>
-                
-                <div className="space-y-1 w-full">
-                     {/* Transaction Hash - Truncated, no border/bg */}
-                     <div className="font-mono text-secondary text-sm text-center">
-                        {formatTxHash(version.meta.submissionTx)}
-                     </div>
-                     {/* Version Text */}
-                     <div className="text-xs text-textSecondary text-center">
-                        v{version.meta.version}
-                     </div>
-                </div>
-            </div>
-
-            {/* Middle Section: Flex items distributed equally */}
-            <div className="flex-1 flex flex-col md:flex-row">
-                
-                {/* Enacted Epoch */}
-                <div className="flex-1 p-4 flex flex-col justify-center items-center md:items-center text-center">
-                    <span className="md:hidden text-xs text-textSecondary uppercase tracking-wider mb-1">Enacted</span>
-                    <span className="text-sm font-medium text-textPrimary">Epoch {version.meta.enactedEpoch}</span>
-                </div>
-
-                {/* Liveness */}
-                <div className="flex-1 p-4 flex flex-col justify-center items-center md:items-center text-center">
-                    <span className="md:hidden text-xs text-textSecondary uppercase tracking-wider mb-1">Liveness</span>
-                    <span className="text-sm font-medium text-textPrimary">{version.meta.liveness}</span>
-                </div>
-
-                 {/* Deposit */}
-                 <div className="flex-1 p-4 flex flex-col justify-center items-center md:items-center text-center">
-                    <span className="md:hidden text-xs text-textSecondary uppercase tracking-wider mb-1">Deposit</span>
-                    <span className="text-sm font-medium text-textPrimary">{version.meta.deposit} ADA</span>
-                </div>
-            </div>
-
-            {/* Column: Voting Info (20% on desktop) */}
-            <div className="md:w-[20%] p-6 flex flex-col justify-center gap-2 min-w-[200px]">
-                <VotingBar label="CC" stats={version.meta.votingResults.CC} />
-                <VotingBar label="DRep" stats={version.meta.votingResults.DRep} />
-            </div>
+    <article className="group relative grid gap-6 rounded-xl border border-border bg-surface-primary p-5 transition-colors hover:border-primary sm:p-6 lg:grid-cols-[1fr_20rem] lg:gap-10">
+      <div>
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-2xl font-bold">
+            <button
+              type="button"
+              onClick={() => onClick(version)}
+              className="text-left after:absolute after:inset-0 after:rounded-xl"
+            >
+              {shortTitle(meta.title)}
+            </button>
+          </h2>
+          {isLatest && (
+            <span className="rounded-full bg-primary px-3 py-0.5 text-sm font-semibold text-onPrimary">Latest</span>
+          )}
         </div>
-    </div>
+        <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+          {facts.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-sm text-textSecondary">{label}</dt>
+              <dd className="font-semibold">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-5 flex items-center gap-1.5 font-semibold text-primary" aria-hidden="true">
+          Read this version
+          <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
+        </p>
+      </div>
+      <div className="space-y-4 self-center">
+        <VotingBar label="Constitutional Committee" stats={meta.votingResults.CC} />
+        <VotingBar label="DReps" stats={meta.votingResults.DRep} />
+      </div>
+    </article>
   );
 };

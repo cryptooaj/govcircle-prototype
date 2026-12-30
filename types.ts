@@ -179,6 +179,8 @@ export interface Opinion {
   constitutionContentAmendments: ConstitutionContentAmendment[];
   // Comments
   comments: Comment[];
+  /** Written in this session, as opposed to the sample content. */
+  isMine?: boolean;
 }
 
 export interface ChangelogEntry {

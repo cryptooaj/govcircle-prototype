@@ -1,145 +1,72 @@
-
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { ConstitutionContent, Rule } from '../../types';
-import { Card } from '../Card/Card';
-import { Button } from '../Button/Button';
-import { ChevronDown, ChevronUp } from 'lucide-react';
 
 interface RuleCardProps {
   content: ConstitutionContent;
-  allRules: Rule[]; // We need full list to find children of this content
+  allRules: Rule[];
   level?: number;
-  expandedIds?: string[];
+  /** Ids that must be open because the reader jumped to something inside them. */
+  expandedIds: string[];
   activeId?: string;
-  forceCollapse?: boolean;
 }
 
-export const RuleCard: React.FC<RuleCardProps> = ({ 
-  content, 
-  allRules,
-  level = 0, 
-  expandedIds, 
-  activeId, 
-  forceCollapse = false 
-}) => {
-  const [expanded, setExpanded] = useState(false);
-  const hasChildren = content.children && content.children.length > 0;
-  const contentIdStr = content.id.toString();
+/** One part of the constitution with its rules, and its own parts nested inside. */
+export const RuleCard: React.FC<RuleCardProps> = ({ content, allRules, level = 0, expandedIds, activeId }) => {
+  const [isExpanded, setIsExpanded] = useState(true);
+  const id = String(content.id);
+  const hasChildren = content.children.length > 0;
+  const rules = allRules.filter((rule) => rule.constitutionContentId === content.id).sort((a, b) => a.order - b.order);
+  const Heading = level === 0 ? 'h2' : level === 1 ? 'h3' : 'h4';
 
-  // Find rules associated with this content block
-  const associatedRules = allRules
-    .filter(r => r.constitutionContentId === content.id)
-    .sort((a, b) => a.order - b.order);
-
-  // 1. Sync with global navigation expansion
   useEffect(() => {
-    if (expandedIds?.includes(contentIdStr)) {
-      setExpanded(true);
-    }
-  }, [expandedIds, contentIdStr]);
+    if (expandedIds.includes(id)) setIsExpanded(true);
+  }, [expandedIds, id]);
 
-  // 2. Handle Recursive Collapse
-  useEffect(() => {
-    if (forceCollapse) {
-      setExpanded(false);
-    }
-  }, [forceCollapse]);
-
-  const toggleExpanded = (e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    setExpanded(!expanded);
-  };
-
-  // Alternating Background Logic
-  // Level 0 (Even): surface-secondary (User requested parent color is 2)
-  // Level 1 (Odd): surface-primary
-  // Cycles recursively
-  const isEvenLevel = level % 2 === 0;
-  
-  // Note: Card component has default 'bg-surface-primary'. 
-  // We override it here based on level to alternate.
-  const bgClass = isEvenLevel 
-    ? 'bg-surface-secondary shadow-inner' 
-    : 'bg-surface-primary shadow-sm';
-
-  const paddingClass = level === 0 ? '' : 'p-4';
-  
-  const isActive = activeId === contentIdStr;
-  const activeBorderClass = isActive ? 'border-l-4 border-l-primary bg-primary/5' : '';
-
-  // Always show rules if they exist for this block.
-  // Children content blocks are collapsible.
-  
   return (
-    <div id={contentIdStr} className="scroll-mt-48 w-full">
-      <Card 
-        className={`
-          relative group transition-all duration-300 w-full border-0
-          ${bgClass} ${paddingClass} ${activeBorderClass}
-          ${level > 0 ? 'mt-4' : 'mb-4'}
-        `}
-      >
-        {/* Header Section */}
-        <div className="flex flex-col gap-2 mb-2">
-          <div className="flex items-center gap-2">
-            <span className={`
-               font-bold tracking-tight text-primary
-               ${level === 0 ? 'text-xl' : 'text-lg'}
-            `}>
-              {content.title}
-            </span>
-            <span className="text-[10px] uppercase tracking-wider text-textSecondary border border-border rounded px-1.5 py-0.5">
-                {content.type}
-            </span>
-          </div>
-        </div>
-
-        {/* Render Associated Rules Text */}
-        {associatedRules.length > 0 && (
-          <div className="space-y-3 mb-4 mt-3">
-            {associatedRules.map(rule => (
-                <p key={rule.id} className="text-textPrimary leading-relaxed text-sm md:text-base pl-2 border-l-2 border-border/30">
-                    {rule.content}
-                </p>
-            ))}
-          </div>
-        )}
-
-        {/* Action / Expansion Section for CHILDREN CONTENT */}
+    <section
+      id={id}
+      className={`rounded-lg transition-colors ${level === 0 ? 'border-t border-border pt-8 first:border-0' : 'pt-5'} ${
+        activeId === id ? 'bg-primary/5 shadow-[0_0_0_0.75rem] shadow-primary/5' : ''
+      }`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <Heading className={`font-bold ${level === 0 ? 'text-xl sm:text-2xl' : level === 1 ? 'text-lg' : 'text-base text-primary'}`}>
+          {content.title}
+        </Heading>
         {hasChildren && (
-          <div className="mt-2 w-full">
-            <Button 
-              variant="secondary" 
-              onClick={toggleExpanded}
-              className="text-xs px-3 py-1.5 h-8 bg-black/10 hover:bg-black/20 border-none"
-              iconRight={expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-            >
-              {expanded ? 'Collapse' : 'Expand'}
-            </Button>
-            
-            {/* Recursive Children Container */}
-            <div 
-              className={`
-                mt-4 w-full
-                transition-all duration-300 ease-in-out origin-top
-                ${expanded ? 'opacity-100 max-h-[5000px] scale-100' : 'opacity-0 max-h-0 scale-95 overflow-hidden'}
-              `}
-            >
-              {content.children?.map(child => (
-                <RuleCard 
-                  key={child.id} 
-                  content={child}
-                  allRules={allRules}
-                  level={level + 1} 
-                  expandedIds={expandedIds}
-                  activeId={activeId}
-                  forceCollapse={!expanded} 
-                />
-              ))}
-            </div>
-          </div>
+          <button
+            type="button"
+            aria-expanded={isExpanded}
+            aria-label={`${isExpanded ? 'Hide' : 'Show'} the parts of ${content.title}`}
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="-my-1.5 flex size-11 shrink-0 items-center justify-center rounded-lg text-textSecondary hover:bg-hover hover:text-textPrimary"
+          >
+            <ChevronDown size={20} className={`transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+          </button>
         )}
-      </Card>
-    </div>
+      </div>
+
+      {rules.map((rule) => (
+        <p key={rule.id} className="mt-3 max-w-[68ch] font-serif text-[1.075rem] leading-[1.7] whitespace-pre-line">
+          {rule.content}
+        </p>
+      ))}
+
+      {hasChildren && isExpanded && (
+        <div>
+          {content.children.map((child) => (
+            <RuleCard
+              key={child.id}
+              content={child}
+              allRules={allRules}
+              level={level + 1}
+              expandedIds={expandedIds}
+              activeId={activeId}
+            />
+          ))}
+        </div>
+      )}
+    </section>
   );
 };

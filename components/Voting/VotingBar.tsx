@@ -1,38 +1,29 @@
-
 import React from 'react';
 import { VotingStats } from '../../types';
 
-interface VotingBarProps {
-  label: string;
-  stats: VotingStats;
-}
+const PARTS = [
+  { key: 'yes', label: 'Yes', color: 'bg-vote-yes' },
+  { key: 'no', label: 'No', color: 'bg-vote-no' },
+  { key: 'abstain', label: 'Abstain', color: 'bg-vote-abstain' },
+] as const;
 
-export const VotingBar: React.FC<VotingBarProps> = ({ label, stats }) => {
-  return (
-    <div className="flex items-center gap-3 w-full">
-      <span className="text-sm font-medium text-textSecondary w-10">{label}</span>
-      
-      <div className="flex-1 h-3 flex rounded-full overflow-hidden bg-surface-secondary">
-        {/* Yes */}
-        <div 
-            className="h-full bg-vote-yes" 
-            style={{ width: `${stats.yes}%` }} 
-        />
-        {/* No */}
-        <div 
-            className="h-full bg-vote-no" 
-            style={{ width: `${stats.no}%` }} 
-        />
-        {/* Abstain */}
-        <div 
-            className="h-full bg-vote-abstain" 
-            style={{ width: `${stats.abstain}%` }} 
-        />
-      </div>
-
-      <span className="text-sm font-medium text-textPrimary w-12 text-right">
-        {stats.yes}%
+export const VotingBar: React.FC<{ label: string; stats: VotingStats }> = ({ label, stats }) => (
+  <div>
+    <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+      <span className="font-semibold text-textPrimary">{label}</span>
+      <span className="whitespace-nowrap text-textSecondary tabular-nums">
+        {PARTS.map(({ key, label: name }, i) => (
+          <span key={key} className={i === 0 ? 'font-semibold text-textPrimary' : ''}>
+            {i > 0 && ' · '}
+            {name} {stats[key]}%
+          </span>
+        ))}
       </span>
     </div>
-  );
-};
+    <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+      {PARTS.map(({ key, color }) => (
+        <div key={key} className={color} style={{ width: `${stats[key]}%` }} />
+      ))}
+    </div>
+  </div>
+);

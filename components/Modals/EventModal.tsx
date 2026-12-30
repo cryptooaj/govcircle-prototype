@@ -1,22 +1,22 @@
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { X, Calendar, Clock, Monitor, User, Plus, Trash2, Users, Link as LinkIcon } from 'lucide-react';
 import { OpinionEvent, SocialPlatform, EventStatus, EventHost, EventDuty } from '../../types';
 import { opinionData } from '../../data/opinions';
 import { RoleBadge } from '../RoleBadge/RoleBadge';
 import { useUser } from '../../contexts/UserContext';
+import { useDialog } from './useDialog';
 
 interface EventModalProps {
-  isOpen: boolean;
   onClose: () => void;
   onSave: (event: OpinionEvent) => void;
-  initialData?: OpinionEvent;
 }
 
 const PLATFORMS: SocialPlatform[] = ['x', 'youtube', 'discord', 'facebook', 'instagram'];
 const DUTIES: EventDuty[] = ['Co-Host', 'Speaker']; // 'Host' is reserved for current user
 
-export const EventModal: React.FC<EventModalProps> = ({ isOpen, onClose, onSave, initialData }) => {
+export const EventModal: React.FC<EventModalProps> = ({ onClose, onSave }) => {
+  const dialog = useDialog(true, onClose);
   const { user } = useUser();
 
   // 1. Fetch potential hosts from existing opinions (deduplicate by username)
@@ -39,43 +39,12 @@ export const EventModal: React.FC<EventModalProps> = ({ isOpen, onClose, onSave,
     socialMedia: 'x',
     link: '',
     status: 'Waiting',
-    hosts: []
+    hosts: user ? [{ username: user.username, avatar: user.avatar, roles: user.roles, duty: 'Host' }] : []
   });
 
   // Host Selection State
   const [selectedUserId, setSelectedUserId] = useState<string>('');
   const [selectedDuty, setSelectedDuty] = useState<EventDuty>('Speaker');
-
-  useEffect(() => {
-    if (initialData) {
-      setFormData(initialData);
-    } else {
-        // Use connected user as default host
-        const defaultHost: EventHost = user ? {
-            username: user.username,
-            avatar: user.avatar,
-            roles: user.roles,
-            duty: "Host"
-        } : {
-            // Fallback (should typically be blocked by UI if not logged in)
-            username: "Guest",
-            avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Guest",
-            roles: [],
-            duty: "Host"
-        };
-
-        setFormData({
-            subject: '',
-            description: '',
-            startDate: '',
-            duration: '',
-            socialMedia: 'x',
-            link: '',
-            status: 'Waiting',
-            hosts: [defaultHost]
-        });
-    }
-  }, [initialData, isOpen, user]);
 
   const handleAddHost = () => {
     if (!selectedUserId) return;
@@ -111,7 +80,7 @@ export const EventModal: React.FC<EventModalProps> = ({ isOpen, onClose, onSave,
     if (!formData.subject || !formData.startDate) return;
 
     const newEvent: OpinionEvent = {
-        id: initialData?.id || `evt-${Date.now()}`,
+        id: `evt-${Date.now()}`,
         subject: formData.subject || 'Untitled Event',
         description: formData.description || '',
         startDate: formData.startDate || '',
@@ -125,70 +94,68 @@ export const EventModal: React.FC<EventModalProps> = ({ isOpen, onClose, onSave,
     onClose();
   };
 
-  if (!isOpen) return null;
-
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/60" onClick={onClose} />
       
-      <div className="relative w-full max-w-2xl bg-surface-primary border border-border rounded-2xl shadow-2xl flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200">
+      <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="event-title" tabIndex={-1} className="relative w-full max-w-2xl outline-none bg-surface-primary border border-border rounded-2xl shadow-2xl flex flex-col max-h-[92dvh] animate-in fade-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between p-6 border-b border-border bg-surface-primary rounded-t-2xl z-10">
-          <h2 className="text-xl font-bold text-textPrimary">
-            {initialData ? 'Edit Event' : 'Add New Event'}
+          <h2 id="event-title" className="text-xl font-bold text-textPrimary">
+            Add an event
           </h2>
-          <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full text-textSecondary hover:text-textPrimary transition-colors">
+          <button aria-label="Close" onClick={onClose} className="p-2 hover:bg-hover rounded-full text-textSecondary hover:text-textPrimary transition-colors">
             <X size={24} />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-6 space-y-6">
             
             {/* Main Info */}
             <div className="space-y-4">
                 <div>
-                    <label className="block text-xs font-bold text-textSecondary uppercase mb-1">Subject</label>
-                    <input 
+                    <label htmlFor="event-field-1" className="block text-sm font-semibold mb-1">Subject</label>
+                    <input id="event-field-1" 
                         type="text"
                         value={formData.subject}
                         onChange={e => setFormData({...formData, subject: e.target.value})}
-                        className="w-full bg-surface-secondary border border-border rounded-lg p-3 text-sm text-textPrimary focus:border-primary focus:outline-none"
+                        className="field"
                         placeholder="e.g. Community AMA"
                     />
                 </div>
 
                 <div>
-                    <label className="block text-xs font-bold text-textSecondary uppercase mb-1">Description</label>
-                    <textarea 
+                    <label htmlFor="event-field-2" className="block text-sm font-semibold mb-1">Description</label>
+                    <textarea id="event-field-2" 
                         value={formData.description}
                         onChange={e => setFormData({...formData, description: e.target.value})}
-                        className="w-full bg-surface-secondary border border-border rounded-lg p-3 text-sm text-textPrimary focus:border-primary focus:outline-none min-h-[80px]"
+                        className="field min-h-24"
                         placeholder="What is this event about?"
                     />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                        <label className="block text-xs font-bold text-textSecondary uppercase mb-1">Start Date</label>
+                        <label htmlFor="event-field-3" className="block text-sm font-semibold mb-1">Date and time</label>
                         <div className="relative">
                             <Calendar size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-textSecondary"/>
-                            <input 
+                            <input id="event-field-3" 
                                 type="text"
                                 value={formData.startDate}
                                 onChange={e => setFormData({...formData, startDate: e.target.value})}
-                                className="w-full bg-surface-secondary border border-border rounded-lg pl-9 pr-3 py-3 text-sm text-textPrimary focus:border-primary focus:outline-none"
-                                placeholder="12Dec 2025 | 18:00 UTC"
+                                className="field pl-10"
+                                placeholder="12 Jan 2027, 18:00 UTC"
                             />
                         </div>
                     </div>
                     <div>
-                        <label className="block text-xs font-bold text-textSecondary uppercase mb-1">Duration</label>
+                        <label htmlFor="event-field-4" className="block text-sm font-semibold mb-1">Duration</label>
                         <div className="relative">
                             <Clock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-textSecondary"/>
-                            <input 
+                            <input id="event-field-4" 
                                 type="text"
                                 value={formData.duration}
                                 onChange={e => setFormData({...formData, duration: e.target.value})}
-                                className="w-full bg-surface-secondary border border-border rounded-lg pl-9 pr-3 py-3 text-sm text-textPrimary focus:border-primary focus:outline-none"
+                                className="field pl-10"
                                 placeholder="2h 00m"
                             />
                         </div>
@@ -196,31 +163,31 @@ export const EventModal: React.FC<EventModalProps> = ({ isOpen, onClose, onSave,
                 </div>
 
                 <div>
-                    <label className="block text-xs font-bold text-textSecondary uppercase mb-1">Platform</label>
+                    <label htmlFor="event-field-5" className="block text-sm font-semibold mb-1">Platform</label>
                     <div className="relative">
                         <Monitor size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-textSecondary"/>
-                        <select
+                        <select id="event-field-5"
                             value={formData.socialMedia}
                             onChange={e => setFormData({...formData, socialMedia: e.target.value as SocialPlatform})}
-                            className="w-full bg-surface-secondary border border-border rounded-lg pl-9 pr-3 py-3 text-sm text-textPrimary focus:border-primary focus:outline-none appearance-none"
+                            className="field pl-10"
                         >
                             {PLATFORMS.map(p => (
-                                <option key={p} value={p}>{p.toUpperCase()}</option>
+                                <option key={p} value={p}>{p === 'x' ? 'X' : p === 'youtube' ? 'YouTube' : p[0].toUpperCase() + p.slice(1)}</option>
                             ))}
                         </select>
                     </div>
                 </div>
 
-                {/* Event Link Field */}
+                {/* Link Field */}
                 <div>
-                    <label className="block text-xs font-bold text-textSecondary uppercase mb-1">Event Link</label>
+                    <label htmlFor="event-field-6" className="block text-sm font-semibold mb-1">Link</label>
                     <div className="relative">
                         <LinkIcon size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-textSecondary"/>
-                        <input 
+                        <input id="event-field-6" 
                             type="text"
                             value={formData.link || ''}
                             onChange={e => setFormData({...formData, link: e.target.value})}
-                            className="w-full bg-surface-secondary border border-border rounded-lg pl-9 pr-3 py-3 text-sm text-textPrimary focus:border-primary focus:outline-none"
+                            className="field pl-10"
                             placeholder="https://zoom.us/j/..."
                         />
                     </div>
@@ -231,7 +198,7 @@ export const EventModal: React.FC<EventModalProps> = ({ isOpen, onClose, onSave,
             <div className="pt-6">
                 <div className="flex items-center gap-2 mb-4">
                     <Users size={18} className="text-primary" />
-                    <h3 className="text-sm font-bold text-textPrimary uppercase tracking-wider">Hosts & Speakers</h3>
+                    <h3 className="text-sm font-bold text-textPrimary">Hosts and speakers</h3>
                 </div>
 
                 {/* List of Current Hosts */}
@@ -250,13 +217,14 @@ export const EventModal: React.FC<EventModalProps> = ({ isOpen, onClose, onSave,
                                 </div>
                             </div>
                             <div className="flex items-center gap-3">
-                                <span className={`text-xs font-bold px-2 py-1 rounded ${host.duty === 'Host' ? 'text-primary bg-primary/10' : 'text-textSecondary'}`}>
+                                <span className={`text-[13px] font-bold px-2 py-1 rounded ${host.duty === 'Host' ? 'text-primary bg-primary/10' : 'text-textSecondary'}`}>
                                     {host.duty}
                                 </span>
                                 {host.duty !== 'Host' && (
                                     <button 
+                                        aria-label={`Remove ${host.username}`}
                                         onClick={() => handleRemoveHost(host.username)}
-                                        className="text-textSecondary hover:text-rose-400 p-1"
+                                        className="text-textSecondary hover:text-error p-1"
                                     >
                                         <X size={14} />
                                     </button>
@@ -269,11 +237,11 @@ export const EventModal: React.FC<EventModalProps> = ({ isOpen, onClose, onSave,
                 {/* Add New Host Controls */}
                 <div className="bg-surface-primary border border-border rounded-lg p-3 flex flex-col sm:flex-row gap-3 items-end">
                      <div className="flex-1 w-full">
-                        <label className="block text-[10px] font-bold text-textSecondary uppercase mb-1">Add Collaborator</label>
-                        <select 
+                        <label htmlFor="event-field-7" className="block text-sm font-semibold mb-1">Add a co-host or speaker</label>
+                        <select id="event-field-7" 
                             value={selectedUserId}
                             onChange={(e) => setSelectedUserId(e.target.value)}
-                            className="w-full bg-surface-secondary border border-border rounded-md px-3 py-2 text-sm text-textPrimary focus:border-primary focus:outline-none h-[38px]"
+                            className="field"
                         >
                             <option value="">Select a user...</option>
                             {availableUsers.map(user => (
@@ -288,19 +256,20 @@ export const EventModal: React.FC<EventModalProps> = ({ isOpen, onClose, onSave,
                         </select>
                      </div>
                      <div className="w-full sm:w-32">
-                        <label className="block text-[10px] font-bold text-textSecondary uppercase mb-1">Duty</label>
-                        <select
+                        <label htmlFor="event-field-8" className="block text-sm font-semibold mb-1">Role</label>
+                        <select id="event-field-8"
                             value={selectedDuty}
                             onChange={(e) => setSelectedDuty(e.target.value as EventDuty)}
-                            className="w-full bg-surface-secondary border border-border rounded-md px-3 py-2 text-sm text-textPrimary focus:border-primary focus:outline-none h-[38px]"
+                            className="field"
                         >
                             {DUTIES.map(d => <option key={d} value={d}>{d}</option>)}
                         </select>
                      </div>
                      <button 
+                        aria-label="Add this person"
                         onClick={handleAddHost}
                         disabled={!selectedUserId}
-                        className="w-full sm:w-auto h-[38px] w-[38px] bg-white/5 hover:bg-white/10 border border-border hover:border-white/30 rounded-md flex items-center justify-center text-textPrimary disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                        className="w-full sm:w-11 h-11 shrink-0 bg-hover hover:bg-hover border border-border hover:border-primary rounded-md flex items-center justify-center text-textPrimary disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                      >
                         <Plus size={18} />
                      </button>
@@ -310,14 +279,15 @@ export const EventModal: React.FC<EventModalProps> = ({ isOpen, onClose, onSave,
         </div>
 
         <div className="p-6 border-t border-border flex justify-end gap-3 bg-surface-primary rounded-b-2xl">
-            <button onClick={onClose} className="px-6 py-2 rounded-lg text-sm font-medium text-textSecondary hover:bg-white/5 transition-colors">
+            <button onClick={onClose} className="px-6 py-2 rounded-lg text-sm font-medium text-textSecondary hover:bg-hover transition-colors">
                 Cancel
             </button>
             <button 
                 onClick={handleSubmit}
-                className="px-6 py-2 rounded-lg text-sm font-bold text-white bg-primary hover:bg-primary/90 shadow-lg"
+                className="px-6 py-2 rounded-lg text-sm font-bold text-onPrimary bg-primary hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={!formData.subject || !formData.startDate}
             >
-                Save Event
+                Add event
             </button>
         </div>
       </div>

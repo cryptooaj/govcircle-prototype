@@ -1,64 +1,45 @@
-
-import React, { useState } from 'react';
-import { Card } from '../Card/Card';
-import { Link, FileText, Lock, Hash } from 'lucide-react';
+import React from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import { shorten } from '../../lib/cardano/codec';
 import { Constitution } from '../../types';
+import { Card } from '../Card/Card';
 import { VotingBar } from '../Voting/VotingBar';
 
-interface MetadataPanelProps {
-  version: Constitution;
-}
-
-export const MetadataPanel: React.FC<MetadataPanelProps> = ({ version }) => {
-  const meta = version.meta;
-  const items = [
-    { label: 'Anchor Link', value: meta.anchorLink, icon: <Link size={14} />, isLink: true },
-    { label: 'Submission Tx', value: meta.submissionTx, icon: <FileText size={14} />, truncate: true },
-    { label: 'Deposit', value: `${meta.deposit} ADA`, icon: <Lock size={14} /> },
-    { label: 'Script Hash', value: meta.scriptHash, icon: <Hash size={14} />, truncate: true },
+export const MetadataPanel: React.FC<{ version: Constitution }> = ({ version }) => {
+  const { meta } = version;
+  const facts = [
+    { label: 'In force', value: meta.liveness },
+    { label: 'Deposit', value: `${meta.deposit.toLocaleString('en-US')} ADA` },
+    { label: 'Submission transaction', value: shorten(meta.submissionTx, 12, 8), title: meta.submissionTx },
+    { label: 'Guardrails script hash', value: shorten(meta.scriptHash, 12, 8), title: meta.scriptHash },
   ];
 
   return (
-    <div className="p-6 bg-surface-primary rounded-xl">
-      <div className="mb-6">
-        <h3 className="text-lg font-light text-textPrimary mb-4">Metadata</h3>
-        
-        {/* Title and Epoch */}
-        <div className="mb-6">
-            <h2 className="text-xl font-bold text-primary mb-1">{meta.title}</h2>
-            <p className="text-sm text-textSecondary">Enacted Epoch {meta.enactedEpoch}</p>
-        </div>
+    <Card>
+      <h2 className="mb-4 text-lg font-bold">About this version</h2>
+      <div className="mb-5 space-y-4">
+        <VotingBar label="Committee" stats={meta.votingResults.CC} />
+        <VotingBar label="DReps" stats={meta.votingResults.DRep} />
       </div>
-      
-      <div className="space-y-6 mb-8">
-        {items.map((item, idx) => (
-          <div key={idx} className="group">
-            <div className="flex items-center gap-2 text-textSecondary mb-1 text-xs uppercase tracking-wider font-semibold">
-              {item.icon}
-              <span>{item.label}</span>
-            </div>
-            {item.isLink ? (
-              <a href={item.value} target="_blank" rel="noreferrer" className="text-sm text-primary hover:underline truncate block w-full">
-                {item.value}
-              </a>
-            ) : (
-              <div 
-                className={`text-sm text-textPrimary font-mono ${item.truncate ? 'truncate' : ''}`}
-                title={item.value}
-              >
-                {item.value}
-              </div>
-            )}
+      <dl className="space-y-3 border-t border-border pt-4">
+        {facts.map((fact) => (
+          <div key={fact.label}>
+            <dt className="text-sm text-textSecondary">{fact.label}</dt>
+            <dd className="font-semibold break-words" title={fact.title}>
+              {fact.value}
+            </dd>
           </div>
         ))}
-      </div>
-
-      {/* Voting Info at bottom */}
-      <div className="space-y-3 pt-4 border-t border-border/50">
-          <h4 className="text-xs uppercase tracking-wider font-semibold text-textSecondary mb-2">Voting Results</h4>
-          <VotingBar label="CC" stats={meta.votingResults.CC} />
-          <VotingBar label="DRep" stats={meta.votingResults.DRep} />
-      </div>
-    </div>
+      </dl>
+      <a
+        href={meta.anchorLink}
+        target="_blank"
+        rel="noreferrer"
+        className="mt-3 inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary hover:underline"
+      >
+        Original on IPFS
+        <ArrowUpRight size={17} aria-hidden="true" />
+      </a>
+    </Card>
   );
 };

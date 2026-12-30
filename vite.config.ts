@@ -1,24 +1,23 @@
 import path from 'path';
-import {defineConfig, loadEnv} from 'vite';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 
-export default defineConfig(({mode}) => {
-    const env = loadEnv(mode, '.', '');
-    return {
-        server: {
-            port: 3000,
-            host: '0.0.0.0',
-        },
-        base: "/govcircle-prototype",
-        plugins: [react()],
-        define: {
-            'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
-            'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY)
-        },
-        resolve: {
-            alias: {
-                '@': path.resolve(__dirname, '.'),
-            }
-        }
-    };
+// Mirrors the rewrites in vercel.json, because Koios sends no CORS headers.
+const koios = (network: string, host: string) => ({
+  [`/koios/${network}`]: {
+    target: `https://${host}`,
+    changeOrigin: true,
+    rewrite: (url: string) => url.replace(`/koios/${network}`, '/api/v1'),
+  },
+});
+const proxy = { ...koios('mainnet', 'api.koios.rest'), ...koios('preprod', 'preprod.koios.rest') };
+
+export default defineConfig({
+  // GitHub Pages serves the site from a subfolder; everywhere else it is the root.
+  base: process.env.BASE_PATH ?? '/',
+  plugins: [react(), tailwindcss()],
+  server: { port: 3000, host: '0.0.0.0', proxy },
+  preview: { proxy },
+  resolve: { alias: { '@': path.resolve(__dirname, '.') } },
 });
