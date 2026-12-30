@@ -22,14 +22,19 @@ labelled as sample.
 Skill: `connect-wallet`. CIP-30 and CIP-95, read only: discovery, refusal, account switch, reconnect,
 demo account. Remaining check: a real wallet on a phone and on desktop, by the owner (phase 5).
 
-### 5. Vercel preview: `next`
-Preview deployment of the working branch. Then the owner connects a real wallet to it.
+### 5. On Vercel: `next`
+Project `govcircle`, linked to this repository, live at https://govcircle.vercel.app. Left to do: the
+owner connects a real wallet there, on desktop and in a wallet app's browser on a phone.
+Vercel made the project's first deployment a production one, although a preview was requested, so the
+site is public before phase 6 is decided. Pushes to other branches now create previews. A push to `main`
+replaces the public site, and `main` still holds the old design.
 
 ### 6. Production launch: `needs decision`
 - Domain: which one, and who controls its DNS?
 - Opinions attributed to real community members, with their photos: fictional people, or written
   permission from each person? Recommended: fictional people before the site is public.
-- Merge to `main`, which makes it the production deployment.
+- Keep the current address public until then, or close it?
+- Merge to `main`, which replaces the public site.
 
 ### 7. Governance actions from the wallet: `needs decision`
 Skills: `governance-guide`, `connect-wallet`, and MeshJS `mesh-wallet` and `mesh-transaction`.
@@ -57,3 +62,4 @@ None yet.
 - Phases 1 to 4 built. Checked with `npm run check`, and in Chromium at 390, 820 and 1440px in light and
   dark with a simulated wallet and simulated Koios answers. Not yet checked with a real wallet.
 - Removed two joke test strings from the constitution text of versions 2 and 2.3.
+- Deployed to Vercel. Pages, live epoch and Koios lookups checked on the public address.
