@@ -17,8 +17,10 @@ import { SampleNotice } from '@/features/opinions/components/sample-notice';
 import { getOpinionSummaries } from '@/features/opinions/server/opinion-repository';
 import { RoleGuide } from '@/features/people/components/role-guide';
 import { ShownIn } from '@/features/view-mode/components/shown-in';
+import { ProposalList } from '@/features/voting/components/proposal-list';
 
 const RECENT_OPINIONS = 4;
+const CLOSING_PROPOSALS = 2;
 
 export default async function CommunityOverviewPage({ params }: PageProps<'/[communityId]'>) {
   const { communityId } = await params;
@@ -74,10 +76,10 @@ export default async function CommunityOverviewPage({ params }: PageProps<'/[com
               Read the constitution
             </Link>
             <Link
-              href={routes.opinions}
+              href={routes.proposals()}
               className="rounded-lg border-2 border-white/70 bg-brand px-6 py-2.5 transition-colors hover:border-white"
             >
-              Browse opinions
+              See open votes
             </Link>
           </div>
           <ShownIn mode="professional">
@@ -106,6 +108,21 @@ export default async function CommunityOverviewPage({ params }: PageProps<'/[com
               </Link>
             </div>
           ))}
+        </section>
+
+        <section>
+          <div className="mb-4 flex items-end justify-between gap-4">
+            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Open for a vote</h2>
+            <Link
+              href={routes.proposals()}
+              className="flex min-h-11 shrink-0 items-center font-semibold text-primary hover:underline"
+            >
+              All proposals
+            </Link>
+          </div>
+          <Suspense fallback={<p className="text-muted">Reading proposals from Cardano…</p>}>
+            <ProposalList communityId={communityId} network="mainnet" limit={CLOSING_PROPOSALS} />
+          </Suspense>
         </section>
 
         <section className="grid grid-cols-[minmax(0,1fr)] gap-8 rounded-2xl border border-border bg-surface p-6 sm:p-8 lg:grid-cols-2 lg:gap-14">

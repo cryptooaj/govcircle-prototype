@@ -13,6 +13,7 @@ src/
     constitution/   versions, text, contents, votes
     amendments/     what changes: comparing, showing and proposing
     opinions/       opinions, events, comments
+    voting/         open proposals, results and casting a vote
     profile/        one person: name, picture, proven accounts and roles
     wallet/         CIP-30 connection and account
     governance/     what the chain says: epoch, delegation, DRep status
@@ -26,7 +27,7 @@ e2e/            Browser tests
 ```
 
 Imports go one way: `app` → `features` → `components`, `lib`, `config`. Features may use each other in
-this order only: `opinions` → `profile` → `wallet`, `amendments` → `constitution`, `governance`, `communities` →
+this order only: `opinions` → `profile` → `wallet`, `voting` → `wallet`, `amendments` → `constitution`, `governance`, `communities` →
 `people` → `view-mode`.
 ESLint (`import/no-restricted-paths`) rejects anything else.
 
@@ -43,7 +44,8 @@ Inside a feature:
 ## Addresses
 
 Everything that belongs to one constitution lies below its community: `/cardano`, `/cardano/constitution/2.3`,
-`/cardano/changes`, `/cardano/opinions`. `/` lists the communities and `/profile` is the visitor. Addresses are
+`/cardano/changes`, `/cardano/proposals`, `/cardano/opinions`. `?network=preprod` shows the proposals of the test
+network. `/` lists the communities and `/profile` is the visitor. Addresses are
 built in `config/routes.ts` only. To open another community, add its constitution versions and set it to open in
 `features/communities/server/listed-communities.ts`.
 
@@ -73,8 +75,24 @@ environment variables, never `NEXT_PUBLIC_`.
 What a visitor writes is kept in `features/opinions/components/opinion-session-provider.tsx` until the
 tab closes. Requests to the API will replace it.
 
-Chain data comes from Koios through `features/governance/server/`. The browser reaches it only through
-`POST /api/governance-status` and `POST /api/ownership-proofs`.
+Chain data comes from Koios through `features/governance/server/`. Open proposals and results are live and cached for two
+minutes. The browser reaches the chain only through the endpoints under `/api`.
+
+The text of a proposal lies on IPFS. `features/voting/server/proposal-text.ts` reads it through one fixed gateway and shows
+it only when its hash is the one on chain. Authors can also publish at a web address. The server never opens those,
+because a stranger chose them.
+
+## Voting
+
+1. The visitor picks a vote, and the dialog says what it does and costs.
+2. The wallet gives a few unspent outputs, and `POST /api/vote-transactions` builds a transaction from them. It checks
+   that the network is allowed, the proposal is open and the DRep is registered.
+3. The transaction casts one vote, pays the fee and returns the rest to the visitor's own address. It expires after
+   two hours. A unit test reads it back and checks that it holds nothing else.
+4. The wallet shows it, signs it and sends it. GovCircle never holds a key.
+
+`features/voting/lib/voting-networks.ts` lists where this works: only preprod until the owner opens mainnet. Pools and
+the committee vote with keys that are not in a browser wallet, so they get commands for `cardano-cli`.
 
 Linked accounts, proven roles and the picture live in `features/profile/components/profile-provider.tsx` until the tab
 is reloaded. The display name is in the browser's local storage.
@@ -107,8 +125,9 @@ Every change follows these rules.
 4. **No raw HTML.** `dangerouslySetInnerHTML` is used once, for the theme script, which holds no data.
 5. **Secrets stay on the server** in environment variables. Nothing secret starts with `NEXT_PUBLIC_`, and
    nothing secret is committed.
-6. **Signatures prove ownership and nothing else.** GovCircle signs no transactions. It never asks for a recovery
-   phrase or a secret key. The text to sign is built in `features/profile/lib/ownership-message.ts`, names the profile
+6. **The wallet signs, never GovCircle.** It never asks for a recovery phrase or a secret key. The only transaction it
+   prepares is a vote, see "Voting". Another kind needs the owner's decision and a test that reads it back. The text that
+   proves ownership is built in `features/profile/lib/ownership-message.ts`, names the profile
    it is for and expires. The server builds it again, checks the signature, the key and the chain, and stores nothing.
 7. **An address is not a login.** The connected address comes from the browser and can be faked. The backend must
    not trust it without a verified signature (CIP-8), and must verify again what this frontend has verified.
@@ -117,7 +136,7 @@ Every change follows these rules.
 10. **Addresses are personal data.** They travel in request bodies, not in URLs, and are neither logged nor cached.
 11. **Only Eternl may frame the site**, and wallet messages are accepted from Eternl's own origin only.
 
-Not covered yet: a rate limit on the two endpoints under `/api`. It belongs in the Vercel Firewall, not in the code,
+Not covered yet: a rate limit on the endpoints under `/api`. It belongs in the Vercel Firewall, not in the code,
 because functions share no memory. See phase 6 of the plan.
 
 ## Checks

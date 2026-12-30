@@ -2,7 +2,7 @@ import 'server-only';
 
 import type { z } from 'zod';
 
-const MAX_BODY_LENGTH = 4_000;
+const DEFAULT_MAX_BODY_LENGTH = 4_000;
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
@@ -22,7 +22,11 @@ const parseJson = (text: string): unknown => {
  * data belongs in the body, so that it stays out of URLs and access logs.
  */
 export const jsonEndpoint =
-  <Schema extends z.ZodType>(schema: Schema, handle: (data: z.infer<Schema>) => Promise<Response>) =>
+  <Schema extends z.ZodType>(
+    schema: Schema,
+    handle: (data: z.infer<Schema>) => Promise<Response>,
+    { maxBodyLength = DEFAULT_MAX_BODY_LENGTH } = {},
+  ) =>
   async (request: Request): Promise<Response> => {
     // Browsers always send this header. It keeps other sites from using the endpoint as their own proxy.
     const site = request.headers.get('sec-fetch-site');
@@ -31,7 +35,7 @@ export const jsonEndpoint =
     }
 
     const text = await request.text();
-    if (text.length > MAX_BODY_LENGTH) return answer({ error: 'The request is too large.' }, 413);
+    if (text.length > maxBodyLength) return answer({ error: 'The request is too large.' }, 413);
 
     const parsed = schema.safeParse(parseJson(text));
     if (!parsed.success) return answer({ error: 'The request is not valid.' }, 400);

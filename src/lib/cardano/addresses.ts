@@ -77,3 +77,12 @@ export function isControlledBy(id: string, publicKey: Uint8Array): boolean {
   const keyHash = readKeyHash(id);
   return keyHash !== null && bytesToHex(keyHash) === bytesToHex(hashKey(publicKey));
 }
+
+/** The key hash in a CIP-129 DRep id, or null when a script and not a key controls it. */
+export function drepKeyHash(drepId: string): Uint8Array | null {
+  const bytes = readBech32(drepId, 'drep', 29);
+  return bytes?.[0] === 0x22 ? bytes.slice(1) : null;
+}
+
+/** Checks a CIP-129 id of a governance action: the hash of a transaction and an index of one byte. */
+export const isGovernanceActionId = (value: string) => hasBech32Payload(value, 'gov_action', 33);

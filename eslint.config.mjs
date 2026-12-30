@@ -23,30 +23,38 @@ const layerZones = [
       'wallet',
       'profile',
       'governance',
+      'voting',
     ].map((name) => `${FEATURES}/${name}`),
   },
   {
     target: [`${FEATURES}/people`, `${FEATURES}/communities`],
-    from: ['constitution', 'amendments', 'opinions', 'wallet', 'profile', 'governance'].map(
+    from: ['constitution', 'amendments', 'opinions', 'wallet', 'profile', 'governance', 'voting'].map(
       (name) => `${FEATURES}/${name}`,
     ),
   },
   {
     target: [`${FEATURES}/constitution`, `${FEATURES}/governance`],
-    from: ['amendments', 'opinions', 'wallet', 'profile'].map((name) => `${FEATURES}/${name}`),
+    from: ['amendments', 'opinions', 'wallet', 'profile', 'voting'].map((name) => `${FEATURES}/${name}`),
   },
   {
     target: `${FEATURES}/wallet`,
-    from: ['constitution', 'amendments', 'opinions', 'profile'].map((name) => `${FEATURES}/${name}`),
+    from: ['constitution', 'amendments', 'opinions', 'profile', 'voting'].map(
+      (name) => `${FEATURES}/${name}`,
+    ),
   },
   {
     target: `${FEATURES}/profile`,
-    from: ['constitution', 'amendments', 'opinions'].map((name) => `${FEATURES}/${name}`),
+    from: ['constitution', 'amendments', 'opinions', 'voting'].map((name) => `${FEATURES}/${name}`),
   },
   {
     target: `${FEATURES}/amendments`,
-    from: ['opinions', 'wallet', 'profile'].map((name) => `${FEATURES}/${name}`),
+    from: ['opinions', 'wallet', 'profile', 'voting'].map((name) => `${FEATURES}/${name}`),
   },
+  {
+    target: `${FEATURES}/voting`,
+    from: ['constitution', 'amendments', 'opinions', 'profile'].map((name) => `${FEATURES}/${name}`),
+  },
+  { target: `${FEATURES}/opinions`, from: `${FEATURES}/voting` },
 ];
 
 export default defineConfig([

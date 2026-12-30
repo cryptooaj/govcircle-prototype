@@ -60,7 +60,7 @@ Google OAuth client from the owner. Recommended: the backend, because that is wh
 - Domain: `govcircle.space`. Its certificate expired on 18 August 2026. Why it was not renewed is not known.
   Fix: add the domain to the Vercel project, point the web records to the values that Vercel shows, and turn the CDN
   proxy off for them. Vercel then issues the certificate. Leave the nameservers and the mail records (MX, TXT) alone.
-- Vercel Firewall: a rate limit on `/api/governance-status` and `/api/ownership-proofs`.
+- Vercel Firewall: a rate limit on everything under `/api`.
 - Run `npm run check` and `npm run test:e2e` before the merge, and turn on GitHub's security updates for packages.
 
 ### 7. Real governance data: `open`
@@ -69,15 +69,43 @@ Skill: `governance-guide`. The vote percentages, the submission transaction (the
 "592-now" are placeholders, and the constitution text is not checked against the ratified documents. Once the
 backend is known, decide whether this data comes from it.
 
-### 8. Governance actions from the wallet: `needs decision`
+### 8. Voting on proposals: `done` on preprod, mainnet `waiting`
 
-Skills: `governance-guide`, `connect-wallet`, and MeshJS `mesh-wallet` and `mesh-transaction`.
-Delegate to a DRep, register as a DRep, vote. Preprod first. Every transaction shows what it does and
-costs before the wallet opens.
+Live proposals from Cardano with their text, deadline and results. DReps vote with their wallet, ADA holders see how
+their DRep voted, pools and the committee get commands for their offline keys.
+
+The owner votes once with a real wallet on preprod. After that and an explicit yes, add `mainnet` in
+`features/voting/lib/voting-networks.ts`.
+
+### 8a. Delegation: `next`
+
+Skills: `governance-guide`, `connect-wallet`. A list of DReps with their record, and delegating to one inside the site.
+Preprod first. Every transaction shows what it does and costs before the wallet opens. Then registering as a DRep, and
+a published reason with a vote (CIP-100), which needs a place to host the text.
 
 ### 9. Planned areas: `needs decision`
 
-Circle, Proposals, Actors, Treasury, Analytics. Pick the first one.
+Circle, Actors, Treasury, Analytics. Pick the first one.
+
+## Backlog
+
+The owner accepted all of these. Voting came first.
+
+| #   | Feature                                                                    | State                   |
+| --- | -------------------------------------------------------------------------- | ----------------------- |
+| 1   | Discussion on every clause                                                 | needs the backend       |
+| 2   | Which clauses a real proposal touches                                      | open                    |
+| 3   | Support for an amendment, shown separately for DReps, SPOs and ADA holders | needs the backend       |
+| 4   | A plain summary of each clause and change, with a link to the original     | open                    |
+| 5   | Live proposals with deadline and results                                   | done                    |
+| 6   | Reasons of DReps and the committee side by side                            | open                    |
+| 7   | Record of each DRep                                                        | next, with phase 8a     |
+| 8   | Find a DRep who thinks like you, with a few questions                      | open                    |
+| 9   | Notifications                                                              | needs the backend       |
+| 10  | Voting and delegation inside the site                                      | voting done, 8a is next |
+| 11  | Turn a popular amendment into a proposal on chain                          | open                    |
+| 12  | Compare constitutions by topic                                             | open                    |
+| 13  | Track what the treasury spends                                             | open                    |
 
 ## Decisions
 
@@ -90,6 +118,8 @@ Circle, Proposals, Actors, Treasury, Analytics. Pick the first one.
 - GovCircle is for many constitutions, of countries and of blockchains. Cardano is one of them.
 - There is a general and a professional view. The general view stays simple on every page.
 - Work is tracked as tasks on GitHub, and a separate agent, `govcircle-task-manager`, keeps them.
+- GovCircle is for everyone in governance: ADA holders, DReps, the Constitutional Committee and SPOs.
+- Voting happens inside the site, not through a link to another tool, and is the first priority.
 - The domain is `govcircle.space`. The owner fixes it later.
 
 ## Log
@@ -104,3 +134,4 @@ Circle, Proposals, Actors, Treasury, Analytics. Pick the first one.
   constitution stay in reach on a phone.
 - Added the list of constitutions, the two views and the profile. The page `/wallet` became `/profile`, and Cardano's
   pages moved below `/cardano`.
+- Added open proposals and voting on preprod. Votes on mainnet stay off until one real wallet has voted on preprod.

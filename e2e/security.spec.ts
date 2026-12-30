@@ -34,10 +34,18 @@ test('injected inline scripts do not run', async ({ page, pageErrors }) => {
   pageErrors.length = 0;
 });
 
-test('the lookup endpoint refuses bad requests and other methods', async ({ request }) => {
-  const url = '/api/governance-status';
-  const data = { network: 'mainnet', stakeAddress: 'stake1abc', drepId: null };
-  expect((await request.post(url, { data })).status()).toBe(400);
-  expect((await request.post(url, { data, headers: { 'sec-fetch-site': 'cross-site' } })).status()).toBe(403);
-  expect((await request.get(url)).status()).toBe(405);
-});
+for (const url of [
+  '/api/governance-status',
+  '/api/ownership-proofs',
+  '/api/drep-votes',
+  '/api/vote-transactions',
+]) {
+  test(`${url} refuses bad requests and other methods`, async ({ request }) => {
+    const data = { network: 'mainnet', stakeAddress: 'stake1abc', drepId: null };
+    const headers = { 'sec-fetch-site': 'cross-site' };
+    expect((await request.post(url, { data })).status()).toBe(400);
+    expect((await request.post(url, { data, headers })).status()).toBe(403);
+    expect((await request.post(url, { data: { ...data, extra: 'x'.repeat(250_000) } })).status()).toBe(413);
+    expect((await request.get(url)).status()).toBe(405);
+  });
+}

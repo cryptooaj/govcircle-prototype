@@ -18,6 +18,7 @@ Run only the tests for what changed. Never run the whole suite for a small chang
 Browser tests by area, after `npm run build`:
 
 - profile and wallet: `npx playwright test e2e/profile.spec.ts`
+- proposals and voting: `npx playwright test e2e/voting.spec.ts`
 - opinions and comments: `npx playwright test e2e/opinions.spec.ts`
 - constitutions, changes, views, menu: `npx playwright test e2e/navigation.spec.ts`
 - security headers and the endpoints: `npx playwright test e2e/security.spec.ts`

@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 
 interface SegmentedControlProps<Value extends string> {
   label: string;
-  options: { value: Value; label: string; icon: LucideIcon }[];
+  options: { value: Value; label: string; icon?: LucideIcon }[];
   value: Value;
   onChange: (value: Value) => void;
 }
@@ -30,7 +30,7 @@ export function SegmentedControl<Value extends string>({
               option.value === value ? 'bg-primary text-on-primary' : 'text-muted hover:text-foreground'
             }`}
           >
-            <option.icon size={16} aria-hidden="true" />
+            {option.icon && <option.icon size={16} aria-hidden="true" />}
             {option.label}
           </button>
         ))}

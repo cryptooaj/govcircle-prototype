@@ -11,7 +11,7 @@ export interface DataSignature {
   key: string;
 }
 
-/** The parts of the CIP-30 / CIP-95 API that GovCircle calls. Nothing here can sign a transaction or spend. */
+/** The parts of the CIP-30 / CIP-95 API that GovCircle calls. */
 interface WalletApi {
   getNetworkId(): Promise<number>;
   getBalance(): Promise<string>;
@@ -19,6 +19,9 @@ interface WalletApi {
   getRewardAddresses(): Promise<string[]>;
   getExtensions?(): Promise<{ cip: number }[]>;
   signData(address: string, payload: string): Promise<DataSignature>;
+  getUtxos(amount?: string): Promise<string[] | null>;
+  signTx(transaction: string, partialSign: boolean): Promise<string>;
+  submitTx(transaction: string): Promise<string>;
   cip95?: { getPubDRepKey(): Promise<string> };
 }
 
@@ -75,10 +78,12 @@ function toWalletError(error: unknown, walletName: string): WalletError {
   );
 }
 
+const GOVERNANCE = { extensions: [{ cip: 95 }] };
+
 const isAccountChange = (error: unknown) => (error as { code?: number } | null)?.code === -4;
 
 async function readAccount(walletId: string, wallet: InjectedWallet): Promise<WalletAccount> {
-  const api = await wallet.enable({ extensions: [{ cip: 95 }] });
+  const api = await wallet.enable(GOVERNANCE);
   const [networkId, balance, changeAddress, rewardAddresses] = await Promise.all([
     api.getNetworkId(),
     api.getBalance(),
@@ -132,6 +137,62 @@ export async function connectWallet(walletId: string): Promise<WalletAccount> {
   }
 }
 
+/** Opens the wallet and makes sure that it still shows the account that the visitor sees on the page. */
+async function openAccount(walletId: string, stakeAddress: string) {
+  const wallet = window.cardano?.[walletId];
+  if (!wallet) throw new WalletError('This wallet is no longer available. Reload the page and try again.');
+  const name = displayName(wallet.name);
+  const api = await wallet.enable(GOVERNANCE);
+  const [rewardAddress] = await api.getRewardAddresses();
+  if (!rewardAddress || addressFromHex(rewardAddress) !== stakeAddress) {
+    throw new WalletError(`${name} is now on another account. Refresh your profile, then try again.`);
+  }
+  return { api, name, rewardAddress };
+}
+
+/** 5 ADA as CBOR. Covers the fee and what must stay on the change. */
+const FUNDS_FOR_FEE = '1a004c4b40';
+
+/** What a transaction needs from the wallet to pay its fee: unspent outputs and where the rest goes, in hex. */
+export async function readFunds(
+  walletId: string,
+  stakeAddress: string,
+): Promise<{ utxos: string[]; changeAddress: string }> {
+  const { api, name } = await openAccount(walletId, stakeAddress);
+  const [utxos, changeAddress] = await Promise.all([api.getUtxos(FUNDS_FOR_FEE), api.getChangeAddress()]);
+  if (!utxos?.length) {
+    throw new WalletError(`${name} needs about 5 ADA to pay the fee. Almost all of it stays yours.`);
+  }
+  return { utxos, changeAddress };
+}
+
+/** Asks the wallet to sign a transaction, sends it through the wallet, and returns its hash. */
+export async function signAndSubmit(
+  walletId: string,
+  stakeAddress: string,
+  transactionBody: string,
+): Promise<string> {
+  const { api, name } = await openAccount(walletId, stakeAddress);
+  // A transaction is an array of its body, the signatures, whether scripts succeed, and extra data.
+  const assemble = (signatures: string) => `84${transactionBody}${signatures}f5f6`;
+
+  let signatures: string;
+  try {
+    signatures = await api.signTx(assemble('a0'), true);
+  } catch (error) {
+    console.warn('The wallet did not sign', error);
+    throw new WalletError(`${name} did not sign. Nothing was sent. You can try again.`);
+  }
+  try {
+    return await api.submitTx(assemble(signatures));
+  } catch (error) {
+    console.warn('The transaction was not accepted', error);
+    throw new WalletError(
+      `${name} could not confirm that it was sent. Look at the history in your wallet before you try again.`,
+    );
+  }
+}
+
 /**
  * Asks the wallet to sign a text with the key of its stake address. This proves who controls the account. It is
  * not a transaction and costs nothing.
@@ -141,18 +202,10 @@ export async function signMessage(
   stakeAddress: string,
   message: string,
 ): Promise<DataSignature> {
-  const wallet = window.cardano?.[walletId];
-  if (!wallet) throw new WalletError('This wallet is no longer available. Reload the page and try again.');
-  const name = displayName(wallet.name);
+  const { api, name, rewardAddress } = await openAccount(walletId, stakeAddress);
   try {
-    const api = await wallet.enable();
-    const [rewardAddress] = await api.getRewardAddresses();
-    if (!rewardAddress || addressFromHex(rewardAddress) !== stakeAddress) {
-      throw new WalletError(`${name} is now on another account. Press Refresh, then try again.`);
-    }
     return await api.signData(rewardAddress, bytesToHex(utf8ToBytes(message)));
   } catch (error) {
-    if (error instanceof WalletError) throw error;
     console.warn('The wallet did not sign', error);
     throw new WalletError(`${name} did not sign the message. Nothing was changed. You can try again.`);
   }

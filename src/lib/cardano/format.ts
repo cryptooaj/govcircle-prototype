@@ -4,6 +4,9 @@ export function formatAda(lovelace: bigint): string {
   return `${whole}.${cents}`;
 }
 
+/** Leaves out the decimals of a whole amount. */
+export const formatShortAda = (lovelace: bigint) => formatAda(lovelace).replace(/\.00$/, '');
+
 /** Keeps both ends of a long id. */
 export const shorten = (id: string, head = 12, tail = 6) =>
   id.length <= head + tail + 1 ? id : `${id.slice(0, head)}…${id.slice(-tail)}`;

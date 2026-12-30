@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   poweredByHeader: false,
+  // It loads a WebAssembly file from its own folder, which bundling would break.
+  serverExternalPackages: ['@emurgo/cardano-serialization-lib-nodejs'],
   reactStrictMode: true,
   typedRoutes: true,
   headers: async () => [{ source: '/:path*', headers: securityHeaders }],

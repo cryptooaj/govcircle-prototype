@@ -5,6 +5,7 @@ import { bytesToHex, concatBytes, hexToBytes } from '@noble/hashes/utils.js';
 import { test as base, expect, type Page } from '@playwright/test';
 
 import type { GovernanceStatus } from '@/features/governance/types';
+import type { CardanoNetwork } from '@/lib/cardano/addresses';
 import { encodeCbor } from '@/lib/cardano/cbor';
 
 const GOVERNANCE_STATUS: GovernanceStatus = {
@@ -34,15 +35,39 @@ export const test = base.extend<{ pageErrors: string[] }>({
 export { expect };
 
 /** Lace holds two accounts with real keys, so the server can check what they sign. */
-const LACE_ACCOUNTS = [0, 1].map(() => {
+const LACE_ACCOUNTS = [0, 1].map(generateKey);
+const PAYMENT = generateKey();
+const DREP = generateKey();
+
+function generateKey() {
   const { publicKey, privateKey } = generateKeyPairSync('ed25519');
   const key = new Uint8Array(Buffer.from(publicKey.export({ format: 'jwk' }).x!, 'base64url'));
-  return { key, privateKey, rewardAddress: `e1${bytesToHex(blake2b(key, { dkLen: 28 }))}` };
-});
+  return { key, privateKey, keyHash: bytesToHex(blake2b(key, { dkLen: 28 })) };
+}
+
+const NETWORK_IDS: Record<CardanoNetwork, number> = { mainnet: 1, preprod: 0 };
+
+const changeAddress = (network: CardanoNetwork) =>
+  `0${NETWORK_IDS[network]}${PAYMENT.keyHash}${LACE_ACCOUNTS[0]!.keyHash}`;
+
+/** Signs a transaction with the payment key and the DRep key, and returns the signatures as a wallet does. */
+function signTx(transaction: string) {
+  // Between the array of four and an empty set of signatures lies the body.
+  const body = hexToBytes(transaction.slice(2, -'a0f5f6'.length));
+  const hash = blake2b(body, { dkLen: 32 });
+  const signatures = [PAYMENT, DREP].map(({ key, privateKey }) =>
+    concatBytes(
+      Uint8Array.of(0x82),
+      encodeCbor(key),
+      encodeCbor(new Uint8Array(sign(null, hash, privateKey))),
+    ),
+  );
+  return bytesToHex(concatBytes(hexToBytes('a10082'), ...signatures));
+}
 
 /** Signs the way a CIP-30 wallet does, and returns a COSE_Sign1 and a COSE_Key. */
 function signData(address: string, payloadHex: string) {
-  const account = LACE_ACCOUNTS.find(({ rewardAddress }) => rewardAddress === address)!;
+  const account = LACE_ACCOUNTS.find(({ keyHash }) => address.endsWith(keyHash))!;
   const payload = hexToBytes(payloadHex);
   const header = concatBytes(hexToBytes('a201276761646472657373'), encodeCbor(hexToBytes(address)));
   const signed = encodeCbor(['Signature1', header, new Uint8Array(), payload]);
@@ -66,19 +91,31 @@ export const switchLaceAccount = (page: Page, index: 0 | 1) =>
   page.evaluate((value) => localStorage.setItem('test:lace-account', value), String(index));
 
 /** Adds two CIP-30 wallets shortly after the page loads: Lace accepts, Eternl refuses. */
-export async function installWallets(page: Page) {
+export async function installWallets(page: Page, { network = 'mainnet' }: { network?: CardanoNetwork } = {}) {
   await page.exposeFunction('testSignData', signData);
+  await page.exposeFunction('testSignTx', signTx);
   await page.addInitScript(
-    (rewardAddresses) => {
+    ({ rewardAddresses, networkId, changeAddress, utxo, drepKey }) => {
+      const testWindow = window as unknown as {
+        testSignData: typeof signData;
+        testSignTx: typeof signTx;
+        submittedTransactions: string[];
+      };
+      testWindow.submittedTransactions = [];
       const api = {
-        getNetworkId: async () => 1,
+        getNetworkId: async () => networkId,
         getBalance: async () => `821b000000024cb016eaa1581c${'aa'.repeat(28)}a2414101414202`,
-        getChangeAddress: async () =>
-          '019493315cd92eb5d8c4304e67b7e16ae36d61d34502694657811a2c8e337b62cfff6403a06a3acbc34f8c46003c69fe79a3628cefa9c47251',
+        getChangeAddress: async () => changeAddress,
         getRewardAddresses: async () => [rewardAddresses[Number(localStorage.getItem('test:lace-account'))]],
-        signData: (window as unknown as { testSignData: typeof signData }).testSignData,
+        signData: testWindow.testSignData,
+        getUtxos: async () => [utxo],
+        signTx: testWindow.testSignTx,
+        submitTx: async (transaction: string) => {
+          testWindow.submittedTransactions.push(transaction);
+          return 'cd'.repeat(32);
+        },
         getExtensions: async () => [{ cip: 95 }],
-        cip95: { getPubDRepKey: async () => 'ab'.repeat(32) },
+        cip95: { getPubDRepKey: async () => drepKey },
       };
       const icon =
         'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="orange"/></svg>';
@@ -100,12 +137,20 @@ export async function installWallets(page: Page) {
       };
       setTimeout(() => Object.assign(window, { cardano }), 300);
     },
-    LACE_ACCOUNTS.map(({ rewardAddress }) => rewardAddress),
+    {
+      networkId: NETWORK_IDS[network],
+      rewardAddresses: LACE_ACCOUNTS.map(({ keyHash }) => `e${NETWORK_IDS[network]}${keyHash}`),
+      changeAddress: changeAddress(network),
+      utxo: `82825820${'ab'.repeat(32)}00825839${changeAddress(network)}1a00989680`,
+      drepKey: bytesToHex(DREP.key),
+    },
   );
 }
 
-export const mockGovernanceStatus = (page: Page) =>
-  page.route('**/api/governance-status', (route) => route.fulfill({ json: GOVERNANCE_STATUS }));
+export const mockGovernanceStatus = (page: Page, changes: Partial<GovernanceStatus> = {}) =>
+  page.route('**/api/governance-status', (route) =>
+    route.fulfill({ json: { ...GOVERNANCE_STATUS, ...changes } }),
+  );
 
 /** Connects Lace and waits until the account shows in the header. */
 export async function connectLace(page: Page) {

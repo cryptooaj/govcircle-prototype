@@ -13,6 +13,7 @@ export function CommunityNavigation({ community }: { community: Pick<Community, 
   const routes = communityRoutes(community.id);
   const items = [
     { label: 'Overview', href: routes.overview },
+    { label: 'Proposals', href: routes.proposals() },
     { label: 'Constitution', href: routes.constitution },
     { label: 'Changes', href: routes.changes },
     { label: 'Opinions', href: routes.opinions },

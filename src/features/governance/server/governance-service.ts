@@ -2,13 +2,15 @@ import 'server-only';
 
 import { z } from 'zod';
 
+import type { CardanoNetwork } from '@/lib/cardano/addresses';
+
 import type { GovernanceStatus, GovernanceStatusRequest } from '../types';
 
 import { queryKoios } from './koios-client';
 
 const EPOCH_CACHE_SECONDS = 300;
 
-const tipRow = z.object({ epoch_no: z.int() });
+const tipRow = z.object({ epoch_no: z.int(), epoch_slot: z.int(), abs_slot: z.int(), block_time: z.int() });
 const accountRow = z.object({ status: z.string(), delegated_drep: z.string().nullable() });
 const drepRow = z.object({
   drep_status: z.string(),
@@ -21,16 +23,32 @@ const committeeRow = z.object({
   members: z.array(z.object({ status: z.string(), cc_hot_id: z.string().nullable() })),
 });
 
+const EPOCH_SECONDS = 432_000;
+
+export interface ChainTime {
+  epoch: number;
+  slot: number;
+  /** When an epoch starts, as ISO 8601. */
+  epochStart: (epoch: number) => string;
+}
+
+/** Where the chain is now. A slot lasts one second on both networks. */
+export async function getChainTime(network: CardanoNetwork, revalidate?: number): Promise<ChainTime> {
+  const [tip] = await queryKoios({ network, endpoint: 'tip', row: tipRow, revalidate });
+  if (!tip) throw new Error('Koios returned no tip');
+  const currentStart = tip.block_time - tip.epoch_slot;
+  return {
+    epoch: tip.epoch_no,
+    slot: tip.abs_slot,
+    epochStart: (epoch) =>
+      new Date((currentStart + (epoch - tip.epoch_no) * EPOCH_SECONDS) * 1000).toISOString(),
+  };
+}
+
 /** Null when Koios does not answer: the epoch is a detail that no page depends on. */
 export async function getCurrentEpoch(): Promise<number | null> {
   try {
-    const [tip] = await queryKoios({
-      network: 'mainnet',
-      endpoint: 'tip',
-      row: tipRow,
-      revalidate: EPOCH_CACHE_SECONDS,
-    });
-    return tip?.epoch_no ?? null;
+    return (await getChainTime('mainnet', EPOCH_CACHE_SECONDS)).epoch;
   } catch (error) {
     console.warn('The current epoch is unavailable', error);
     return null;
@@ -75,4 +93,15 @@ export async function isAuthorizedCommitteeHotId(hotId: string): Promise<boolean
     committee?.members.some(({ status, cc_hot_id }) => status === 'authorized' && cc_hot_id === hotId) ??
     false
   );
+}
+
+/** Tells whether votes by this DRep are accepted. */
+export async function isRegisteredDrep(network: CardanoNetwork, drepId: string): Promise<boolean> {
+  const [drep] = await queryKoios({
+    network,
+    endpoint: 'drep_info',
+    row: drepRow,
+    body: { _drep_ids: [drepId] },
+  });
+  return drep?.drep_status === 'registered';
 }

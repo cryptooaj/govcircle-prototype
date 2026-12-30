@@ -19,6 +19,7 @@
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
+    "@emurgo/cardano-serialization-lib-nodejs": "17.0.0",
     "@eternl/cardano-dapp-connector-bridge": "^1.2.0",
     "@fontsource-variable/source-serif-4": "^6.0.2",
     "@fontsource-variable/ubuntu-sans": "^6.0.1",

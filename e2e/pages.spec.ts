@@ -1,11 +1,14 @@
 import { VIEW_MODE_COOKIE } from '@/features/view-mode/lib/view-mode-cookie';
 import { VIEW_MODES } from '@/features/view-mode/types';
 
+import { PROPOSAL_IDS } from './chain-stub';
 import { expect, test } from './fixtures';
 
 const PAGES = [
   ['/', 'The rules you live by, in one place'],
   ['/cardano', 'The Cardano Constitution belongs to you'],
+  ['/cardano/proposals', 'Proposals'],
+  [`/cardano/proposals/${PROPOSAL_IDS.poll}?network=preprod`, 'Lower the fee for small payments'],
   ['/cardano/constitution', 'Constitution versions'],
   ['/cardano/constitution/2.3', 'Cardano Constitution'],
   ['/cardano/changes', 'Changes'],
