@@ -36,7 +36,7 @@ export function EventCard({ event, onRemove }: EventCardProps) {
       </p>
       <ul className="mt-3 space-y-2 border-t border-border pt-3">
         {event.hosts.map(({ person, duty }) => (
-          <li key={person.handle} className="flex items-center gap-2.5">
+          <li key={person.handle} className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <Avatar src={person.avatarUrl} />
             <span className="min-w-0 truncate text-[15px] font-semibold">{person.username}</span>
             <span className="mr-auto text-sm text-muted">{duty}</span>

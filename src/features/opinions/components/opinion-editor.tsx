@@ -8,12 +8,13 @@ import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { PageHeader } from '@/components/ui/page-header';
+import { communityRoutes } from '@/config/routes';
 import { AmendmentDialog } from '@/features/amendments/components/amendment-dialog';
 import { ProposedChanges } from '@/features/amendments/components/proposed-changes';
 import type { ConstitutionVersion } from '@/features/constitution/types';
 import type { Person } from '@/features/people/types';
+import { useProfile } from '@/features/profile/components/profile-provider';
 import { ConnectPrompt } from '@/features/wallet/components/connect-prompt';
-import { useWallet } from '@/features/wallet/components/wallet-provider';
 
 import type { OpinionContent } from '../types';
 
@@ -31,14 +32,14 @@ interface OpinionEditorProps {
 
 export function OpinionEditor({ constitution, people }: OpinionEditorProps) {
   const router = useRouter();
-  const { profile } = useWallet();
+  const { viewer } = useProfile();
   const session = useOpinionSession();
   const [content, setContent] = useState<OpinionContent>(session.draft);
   const [openDialog, setOpenDialog] = useState<'amendment' | 'event' | null>(null);
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
   const intentField = useRef<HTMLTextAreaElement>(null);
 
-  if (!profile) {
+  if (!viewer) {
     return (
       <ConnectPrompt
         title="Connect to write an opinion"
@@ -64,8 +65,9 @@ export function OpinionEditor({ constitution, people }: OpinionEditorProps) {
       intentField.current?.focus();
       return;
     }
-    session.publish({ ...content, intent: intent.trim() }, profile);
-    router.push('/opinions');
+    const { communityId } = constitution;
+    session.publish(communityId, { ...content, intent: intent.trim() }, viewer);
+    router.push(communityRoutes(communityId).opinions);
   };
 
   return (
@@ -123,8 +125,8 @@ export function OpinionEditor({ constitution, people }: OpinionEditorProps) {
 
         <div className="flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center">
           <p className="flex items-center gap-2 text-muted">
-            <Avatar src={profile.avatarUrl} />
-            Posting as <strong className="text-foreground">{profile.username}</strong>
+            <Avatar src={viewer.avatarUrl} />
+            Posting as <strong className="text-foreground">{viewer.username}</strong>
           </p>
           <p
             role="status"
@@ -148,7 +150,7 @@ export function OpinionEditor({ constitution, people }: OpinionEditorProps) {
       )}
       {openDialog === 'event' && (
         <EventDialog
-          author={profile}
+          author={viewer}
           people={people}
           onSave={(event) => change({ events: [...events, event] })}
           onClose={() => setOpenDialog(null)}

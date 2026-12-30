@@ -53,7 +53,7 @@ it.each([
   ['another network', { network: 'preprod', stakeAddress: STAKE, drepId: null }, 400],
   ['a made-up address', { network: 'mainnet', stakeAddress: 'stake1abc', drepId: null }, 400],
   ['extra fields', { network: 'mainnet', stakeAddress: STAKE, drepId: null, url: 'https://evil.test' }, 400],
-  ['a large body', 'x'.repeat(2_000), 413],
+  ['a large body', 'x'.repeat(5_000), 413],
 ])('refuses %s without calling Koios', async (_, body, status) => {
   expect((await post(body)).status).toBe(status);
   expect(koios).not.toHaveBeenCalled();

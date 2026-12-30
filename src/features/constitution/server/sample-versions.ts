@@ -5,6 +5,7 @@ import type { ConstitutionVersion } from '../types';
 /** Vote figures, deposits and hashes are placeholders. Remove when the backend API is connected. */
 export const sampleVersions: ConstitutionVersion[] = [
   {
+    communityId: 'cardano',
     version: 1,
     label: 'Version 1.0 (Interim)',
     enactedEpoch: 542,
@@ -582,6 +583,7 @@ export const sampleVersions: ConstitutionVersion[] = [
     ],
   },
   {
+    communityId: 'cardano',
     version: 2,
     label: 'Version 2',
     enactedEpoch: 580,
@@ -1175,6 +1177,7 @@ export const sampleVersions: ConstitutionVersion[] = [
     ],
   },
   {
+    communityId: 'cardano',
     version: 2.3,
     label: 'Version 2.3 (Consortium)',
     enactedEpoch: 592,

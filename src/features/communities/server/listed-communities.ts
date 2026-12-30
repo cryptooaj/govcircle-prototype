@@ -1,0 +1,87 @@
+import 'server-only';
+
+import type { Community } from '../types';
+
+/** Facts and links checked on 30 December 2026. Texts of countries are hosted by the Constitute Project. */
+export const listedCommunities: Community[] = [
+  {
+    id: 'cardano',
+    name: 'Cardano',
+    kind: 'blockchain',
+    constitutionTitle: 'Cardano Constitution',
+    summary: 'Voted on by delegated representatives and the Constitutional Committee.',
+    isOpen: true,
+  },
+  {
+    id: 'arbitrum',
+    name: 'Arbitrum DAO',
+    kind: 'blockchain',
+    constitutionTitle: 'The Amended Constitution of the ArbitrumDAO',
+    summary: 'Sets out how the DAO makes decisions about its chains.',
+    isOpen: false,
+    sourceUrl: 'https://docs.arbitrum.foundation/dao-constitution',
+  },
+  {
+    id: 'ens',
+    name: 'ENS DAO',
+    kind: 'blockchain',
+    constitutionTitle: 'ENS DAO Constitution',
+    summary: 'Binding rules for what the DAO may do with the Ethereum Name Service.',
+    isOpen: false,
+    sourceUrl: 'https://docs.ens.domains/dao/constitution',
+  },
+  {
+    id: 'iran',
+    name: 'Iran',
+    kind: 'country',
+    constitutionTitle: 'Constitution of Iran',
+    summary: 'From 1979, revised in 1989.',
+    isOpen: false,
+    sourceUrl: 'https://www.constituteproject.org/constitution/Iran_1989',
+  },
+  {
+    id: 'united-states',
+    name: 'United States',
+    kind: 'country',
+    constitutionTitle: 'Constitution of the United States',
+    summary: 'From 1789, last amended in 1992.',
+    isOpen: false,
+    sourceUrl: 'https://www.constituteproject.org/constitution/United_States_of_America_1992',
+  },
+  {
+    id: 'germany',
+    name: 'Germany',
+    kind: 'country',
+    constitutionTitle: 'Basic Law of Germany',
+    summary: 'From 1949. The linked text is the 2014 revision.',
+    isOpen: false,
+    sourceUrl: 'https://www.constituteproject.org/constitution/German_Federal_Republic_2014',
+  },
+  {
+    id: 'france',
+    name: 'France',
+    kind: 'country',
+    constitutionTitle: 'Constitution of France',
+    summary: 'From 1958. The linked text is the 2008 revision.',
+    isOpen: false,
+    sourceUrl: 'https://www.constituteproject.org/constitution/France_2008',
+  },
+  {
+    id: 'japan',
+    name: 'Japan',
+    kind: 'country',
+    constitutionTitle: 'Constitution of Japan',
+    summary: 'From 1946, never amended.',
+    isOpen: false,
+    sourceUrl: 'https://www.constituteproject.org/constitution/Japan_1946',
+  },
+  {
+    id: 'turkey',
+    name: 'Türkiye',
+    kind: 'country',
+    constitutionTitle: 'Constitution of Türkiye',
+    summary: 'From 1982. The linked text is the 2017 revision.',
+    isOpen: false,
+    sourceUrl: 'https://www.constituteproject.org/constitution/Turkey_2017',
+  },
+];

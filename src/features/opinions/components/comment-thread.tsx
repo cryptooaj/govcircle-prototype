@@ -16,17 +16,18 @@ interface CommentThreadProps {
   comment: Comment;
   /** Every comment of the opinion. The replies are found in it. */
   comments: Comment[];
-  /** Null while no wallet is connected. */
+  /** Null while no wallet is connected. Reacting and replying then ask for one. */
   viewerId: string | null;
   references: ReferenceOptions;
   amendmentCount: number;
   onReply: (text: string, parentId: string) => void;
   onReact: (commentId: string, reaction: Reaction) => void;
+  onConnect: () => void;
 }
 
 /** A comment and, below it, the replies to it. */
 export function CommentThread(props: CommentThreadProps) {
-  const { comment, comments, viewerId, references, amendmentCount, onReply, onReact } = props;
+  const { comment, comments, viewerId, references, amendmentCount, onReply, onReact, onConnect } = props;
   const { author } = comment;
   const [isReplying, setIsReplying] = useState(false);
   const replies = comments.filter((other) => other.parentId === comment.id);
@@ -48,7 +49,7 @@ export function CommentThread(props: CommentThreadProps) {
             <RoleBadges roles={author.roles} />
           </div>
           <CommentText text={comment.text} versions={references.versions} />
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2">
             {reactions.map(({ type, label, icon, by, active }) => (
               <ReactionButton
                 key={type}
@@ -57,21 +58,18 @@ export function CommentThread(props: CommentThreadProps) {
                 count={by.length}
                 isActive={viewerId !== null && by.includes(viewerId)}
                 activeClassName={active}
-                disabled={viewerId === null}
-                onClick={() => onReact(comment.id, type)}
+                onClick={() => (viewerId === null ? onConnect() : onReact(comment.id, type))}
               />
             ))}
-            {viewerId !== null && (
-              <button
-                type="button"
-                aria-expanded={isReplying}
-                onClick={() => setIsReplying(!isReplying)}
-                className="flex min-h-11 items-center gap-1.5 px-1 text-sm font-semibold text-muted hover:text-primary aria-expanded:text-primary"
-              >
-                <MessageSquare size={15} aria-hidden="true" />
-                Reply
-              </button>
-            )}
+            <button
+              type="button"
+              aria-expanded={isReplying}
+              onClick={() => (viewerId === null ? onConnect() : setIsReplying(!isReplying))}
+              className="flex min-h-11 items-center gap-1.5 px-1 text-sm font-semibold text-muted hover:text-primary aria-expanded:text-primary"
+            >
+              <MessageSquare size={15} aria-hidden="true" />
+              Reply
+            </button>
           </div>
           {isReplying && viewerId !== null && (
             <CommentEditor
@@ -89,7 +87,7 @@ export function CommentThread(props: CommentThreadProps) {
       </article>
 
       {replies.length > 0 && (
-        <div className="mt-3 ml-4 space-y-4 border-l-2 border-border/60 pl-4 md:pl-6">
+        <div className="mt-3 space-y-4 border-l-2 border-border/60 pl-3 sm:ml-4 sm:pl-4 md:pl-6">
           {replies.map((reply) => (
             <CommentThread key={reply.id} {...props} comment={reply} />
           ))}
@@ -105,7 +103,6 @@ interface ReactionButtonProps {
   count: number;
   isActive: boolean;
   activeClassName: string;
-  disabled: boolean;
   onClick: () => void;
 }
 
@@ -115,7 +112,6 @@ function ReactionButton({
   count,
   isActive,
   activeClassName,
-  disabled,
   onClick,
 }: ReactionButtonProps) {
   return (
@@ -123,9 +119,8 @@ function ReactionButton({
       type="button"
       aria-label={`${label}, ${count}`}
       aria-pressed={isActive}
-      disabled={disabled}
       onClick={onClick}
-      className={`flex min-h-11 min-w-11 items-center gap-1.5 px-1 text-sm transition-colors enabled:hover:text-foreground ${
+      className={`flex min-h-11 min-w-11 items-center gap-1.5 px-1 text-sm transition-colors hover:text-foreground ${
         isActive ? activeClassName : 'text-muted'
       }`}
     >

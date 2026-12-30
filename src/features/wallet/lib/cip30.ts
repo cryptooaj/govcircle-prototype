@@ -1,15 +1,24 @@
+import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
+
 import { addressFromHex, type CardanoNetwork, drepIdFromPublicKey } from '@/lib/cardano/addresses';
 import { decodeValue } from '@/lib/cardano/wallet-value';
 
 import type { InstalledWallet, WalletAccount } from '../types';
 
-/** The parts of the CIP-30 / CIP-95 API that GovCircle calls. Nothing here can sign or spend. */
+/** What CIP-30 `signData` returns, in hex. */
+export interface DataSignature {
+  signature: string;
+  key: string;
+}
+
+/** The parts of the CIP-30 / CIP-95 API that GovCircle calls. Nothing here can sign a transaction or spend. */
 interface WalletApi {
   getNetworkId(): Promise<number>;
   getBalance(): Promise<string>;
   getChangeAddress(): Promise<string>;
   getRewardAddresses(): Promise<string[]>;
   getExtensions?(): Promise<{ cip: number }[]>;
+  signData(address: string, payload: string): Promise<DataSignature>;
   cip95?: { getPubDRepKey(): Promise<string> };
 }
 
@@ -120,6 +129,32 @@ export async function connectWallet(walletId: string): Promise<WalletAccount> {
     }
   } catch (error) {
     throw toWalletError(error, displayName(wallet.name));
+  }
+}
+
+/**
+ * Asks the wallet to sign a text with the key of its stake address. This proves who controls the account. It is
+ * not a transaction and costs nothing.
+ */
+export async function signMessage(
+  walletId: string,
+  stakeAddress: string,
+  message: string,
+): Promise<DataSignature> {
+  const wallet = window.cardano?.[walletId];
+  if (!wallet) throw new WalletError('This wallet is no longer available. Reload the page and try again.');
+  const name = displayName(wallet.name);
+  try {
+    const api = await wallet.enable();
+    const [rewardAddress] = await api.getRewardAddresses();
+    if (!rewardAddress || addressFromHex(rewardAddress) !== stakeAddress) {
+      throw new WalletError(`${name} is now on another account. Press Refresh, then try again.`);
+    }
+    return await api.signData(rewardAddress, bytesToHex(utf8ToBytes(message)));
+  } catch (error) {
+    if (error instanceof WalletError) throw error;
+    console.warn('The wallet did not sign', error);
+    throw new WalletError(`${name} did not sign the message. Nothing was changed. You can try again.`);
   }
 }
 

@@ -1,14 +1,21 @@
 'use client';
 
 import { ButtonLink } from '@/components/ui/button';
+import { communityRoutes } from '@/config/routes';
 
 import type { ReferenceOptions } from '../types';
 
 import { OpinionDetail } from './opinion-detail';
 import { useOpinionSession } from './opinion-session-provider';
 
+interface LocalOpinionProps {
+  communityId: string;
+  opinionId: string;
+  references: ReferenceOptions;
+}
+
 /** An opinion that the visitor published in this tab. The server does not know it. */
-export function LocalOpinion({ opinionId, references }: { opinionId: string; references: ReferenceOptions }) {
+export function LocalOpinion({ communityId, opinionId, references }: LocalOpinionProps) {
   const opinion = useOpinionSession().ownOpinions.find(({ id }) => id === opinionId);
 
   if (!opinion) {
@@ -19,7 +26,7 @@ export function LocalOpinion({ opinionId, references }: { opinionId: string; ref
           GovCircle cannot save opinions yet. They stay in the tab where they were written until it is closed
           or reloaded.
         </p>
-        <ButtonLink href="/opinions">See all opinions</ButtonLink>
+        <ButtonLink href={communityRoutes(communityId).opinions}>See all opinions</ButtonLink>
       </div>
     );
   }

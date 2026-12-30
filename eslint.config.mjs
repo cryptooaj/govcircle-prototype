@@ -13,20 +13,40 @@ const layerZones = [
   },
   { target: './src/features', from: './src/app', message: 'Features must not import routes.' },
   {
-    target: `${FEATURES}/people`,
-    from: ['constitution', 'amendments', 'opinions', 'wallet', 'governance'].map(
+    target: `${FEATURES}/view-mode`,
+    from: [
+      'people',
+      'communities',
+      'constitution',
+      'amendments',
+      'opinions',
+      'wallet',
+      'profile',
+      'governance',
+    ].map((name) => `${FEATURES}/${name}`),
+  },
+  {
+    target: [`${FEATURES}/people`, `${FEATURES}/communities`],
+    from: ['constitution', 'amendments', 'opinions', 'wallet', 'profile', 'governance'].map(
       (name) => `${FEATURES}/${name}`,
     ),
   },
   {
     target: [`${FEATURES}/constitution`, `${FEATURES}/governance`],
-    from: ['amendments', 'opinions', 'wallet'].map((name) => `${FEATURES}/${name}`),
+    from: ['amendments', 'opinions', 'wallet', 'profile'].map((name) => `${FEATURES}/${name}`),
   },
   {
     target: `${FEATURES}/wallet`,
+    from: ['constitution', 'amendments', 'opinions', 'profile'].map((name) => `${FEATURES}/${name}`),
+  },
+  {
+    target: `${FEATURES}/profile`,
     from: ['constitution', 'amendments', 'opinions'].map((name) => `${FEATURES}/${name}`),
   },
-  { target: `${FEATURES}/amendments`, from: [`${FEATURES}/opinions`, `${FEATURES}/wallet`] },
+  {
+    target: `${FEATURES}/amendments`,
+    from: ['opinions', 'wallet', 'profile'].map((name) => `${FEATURES}/${name}`),
+  },
 ];
 
 export default defineConfig([

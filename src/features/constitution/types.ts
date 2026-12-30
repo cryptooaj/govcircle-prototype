@@ -26,6 +26,7 @@ export interface VoteResult {
 }
 
 export interface ConstitutionVersionSummary {
+  communityId: string;
   version: number;
   label: string;
   enactedEpoch: number;

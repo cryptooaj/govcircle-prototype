@@ -1,15 +1,19 @@
+import { VIEW_MODE_COOKIE } from '@/features/view-mode/lib/view-mode-cookie';
+import { VIEW_MODES } from '@/features/view-mode/types';
+
 import { expect, test } from './fixtures';
 
 const PAGES = [
-  ['/', 'The Cardano Constitution belongs to you'],
-  ['/constitution', 'Constitution versions'],
-  ['/constitution/2.3', 'Cardano Constitution'],
-  ['/changes', 'Changes'],
-  ['/changes?version=2', 'Changes'],
-  ['/opinions', 'Opinions'],
-  ['/opinions/op-201', 'YUTA'],
-  ['/opinions/new', 'Connect to write an opinion'],
-  ['/wallet', 'No wallet connected'],
+  ['/', 'The rules you live by, in one place'],
+  ['/cardano', 'The Cardano Constitution belongs to you'],
+  ['/cardano/constitution', 'Constitution versions'],
+  ['/cardano/constitution/2.3', 'Cardano Constitution'],
+  ['/cardano/changes', 'Changes'],
+  ['/cardano/changes?version=2', 'Changes'],
+  ['/cardano/opinions', 'Opinions'],
+  ['/cardano/opinions/op-201', 'Haruto Arai'],
+  ['/cardano/opinions/new', 'Connect to write an opinion'],
+  ['/profile', 'Your profile'],
 ] as const;
 
 for (const colorScheme of ['light', 'dark'] as const) {
@@ -17,11 +21,17 @@ for (const colorScheme of ['light', 'dark'] as const) {
     test.use({ colorScheme });
 
     for (const [path, heading] of PAGES) {
-      test(`${path} fits the screen`, async ({ page }) => {
-        await page.goto(path);
-        await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-        expect(overflow).toBeLessThanOrEqual(0);
+      test(`${path} fits the screen`, async ({ page, baseURL }) => {
+        for (const viewMode of VIEW_MODES) {
+          await page.context().addCookies([{ name: VIEW_MODE_COOKIE, value: viewMode, url: baseURL! }]);
+          await page.goto(path);
+          await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+          // Not innerWidth: phones enlarge it together with the content that sticks out.
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow).toBeLessThanOrEqual(0);
+        }
       });
     }
   });

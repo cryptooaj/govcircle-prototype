@@ -2,6 +2,7 @@ import { ArrowRight, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { IconButton } from '@/components/ui/button';
+import { ShownIn } from '@/features/view-mode/components/shown-in';
 
 import { amendmentAnchor } from '../lib/amendment-anchor';
 import { type DiffSegment, diffWords } from '../lib/word-diff';
@@ -147,14 +148,20 @@ function ItemText({
   other?: AmendedItem;
   children?: ReactNode;
 }) {
+  const hasNewType = item.type !== other.type;
+  const hasNewOrder = item.order !== other.order;
   const highlight = (hasChanged: boolean) => (hasChanged ? 'font-bold text-warning' : 'text-muted');
+  const placement = (
+    <p className="mt-3 flex gap-4 border-t border-border pt-2 text-[13px]">
+      {item.type && <span className={highlight(hasNewType)}>{item.type}</span>}
+      <span className={highlight(hasNewOrder)}>Position {item.order}</span>
+    </p>
+  );
   return (
     <>
       <p className="text-[15px] leading-relaxed font-medium whitespace-pre-wrap">{children}</p>
-      <p className="mt-3 flex gap-4 border-t border-border pt-2 text-[13px]">
-        {item.type && <span className={highlight(item.type !== other.type)}>{item.type}</span>}
-        <span className={highlight(item.order !== other.order)}>Position {item.order}</span>
-      </p>
+      {/* An unchanged placement is a detail. A changed one is part of the amendment. */}
+      {hasNewType || hasNewOrder ? placement : <ShownIn mode="professional">{placement}</ShownIn>}
     </>
   );
 }

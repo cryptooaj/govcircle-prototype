@@ -10,6 +10,9 @@ const BECH32_LIMIT = 1000;
 const toBech32 = (prefix: string, bytes: Uint8Array) =>
   bech32.encode(prefix, bech32.toWords(bytes), BECH32_LIMIT);
 
+/** The hash by which Cardano names a public key. */
+const hashKey = (publicKey: Uint8Array) => blake2b(publicKey, { dkLen: 28 });
+
 /** CIP-19: turns the raw address bytes a CIP-30 wallet returns into addr1… or stake1… */
 export function addressFromHex(hex: string): string {
   const bytes = hexToBytes(hex);
@@ -32,15 +35,20 @@ export function drepIdFromKeyHash(keyHashHex: string): string {
 export function drepIdFromPublicKey(publicKeyHex: string): string {
   const key = hexToBytes(publicKeyHex);
   if (key.length !== 32) throw new Error('A DRep public key is 32 bytes');
-  return drepIdFromKeyHash(bytesToHex(blake2b(key, { dkLen: 28 })));
+  return drepIdFromKeyHash(bytesToHex(hashKey(key)));
 }
 
 const STAKE_PREFIX = { mainnet: 'stake', preprod: 'stake_test' } as const;
 
-const hasBech32Payload = (value: string, prefix: string, length: number) => {
+/** The bytes in a bech32 id, or null when its prefix, length or checksum is wrong. */
+const readBech32 = (value: string, prefix: string, length: number) => {
   const decoded = bech32.decodeUnsafe(value, BECH32_LIMIT);
-  return decoded?.prefix === prefix && bech32.fromWordsUnsafe(decoded.words)?.length === length;
+  const bytes = decoded?.prefix === prefix && bech32.fromWordsUnsafe(decoded.words);
+  return bytes && bytes.length === length ? bytes : null;
 };
+
+const hasBech32Payload = (value: string, prefix: string, length: number) =>
+  readBech32(value, prefix, length) !== null;
 
 /** Checks the prefix, length and checksum. */
 export const isStakeAddress = (value: string, network: CardanoNetwork) =>
@@ -48,3 +56,24 @@ export const isStakeAddress = (value: string, network: CardanoNetwork) =>
 
 /** Checks a CIP-129 DRep id. */
 export const isDrepId = (value: string) => hasBech32Payload(value, 'drep', 29);
+
+/** Checks a stake pool id. */
+export const isPoolId = (value: string) => hasBech32Payload(value, 'pool', 28);
+
+/** Checks a CIP-129 id of a Constitutional Committee hot key. */
+export const isCommitteeHotId = (value: string) => hasBech32Payload(value, 'cc_hot', 29);
+
+/** The key hash in an id, or null when a script and not a key controls it. */
+function readKeyHash(id: string): Uint8Array | null {
+  const stake = readBech32(id, 'stake', 29) ?? readBech32(id, 'stake_test', 29);
+  if (stake) return stake[0]! >> 4 === 0b1110 ? stake.slice(1) : null;
+  const committee = readBech32(id, 'cc_hot', 29);
+  if (committee) return committee[0] === 0x02 ? committee.slice(1) : null;
+  return readBech32(id, 'pool', 28);
+}
+
+/** Tells whether this public key controls a stake address, a pool or a committee hot id. */
+export function isControlledBy(id: string, publicKey: Uint8Array): boolean {
+  const keyHash = readKeyHash(id);
+  return keyHash !== null && bytesToHex(keyHash) === bytesToHex(hashKey(publicKey));
+}

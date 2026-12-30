@@ -6,11 +6,10 @@ import { useState } from 'react';
 import { partAnchor, PREAMBLE_ANCHOR } from '../lib/part-anchor';
 import type { ConstitutionPart } from '../types';
 
-interface TableOfContentsProps {
-  parts: Pick<ConstitutionPart, 'id' | 'title' | 'children'>[];
-}
+type ContentsPart = Pick<ConstitutionPart, 'id' | 'title' | 'children'>;
 
-interface ContentsListProps extends TableOfContentsProps {
+interface ContentsListProps {
+  parts: ContentsPart[];
   activeAnchor: string;
   onSelect: (anchor: string) => void;
 }
@@ -64,21 +63,32 @@ function ContentsList({ parts, activeAnchor, onSelect }: ContentsListProps) {
   );
 }
 
-export function TableOfContents({ parts }: TableOfContentsProps) {
+interface TableOfContentsProps {
+  parts: ContentsPart[];
+  /** Called when the visitor chooses an entry. */
+  onNavigate?: () => void;
+}
+
+export function TableOfContents({ parts, onNavigate }: TableOfContentsProps) {
   const [activeAnchor, setActiveAnchor] = useState('');
   const isPreambleActive = activeAnchor === PREAMBLE_ANCHOR;
+
+  const select = (anchor: string) => {
+    setActiveAnchor(anchor);
+    onNavigate?.();
+  };
 
   return (
     <nav aria-label="Contents">
       <a
         href={`#${PREAMBLE_ANCHOR}`}
         aria-current={isPreambleActive ? 'location' : undefined}
-        onClick={() => setActiveAnchor(PREAMBLE_ANCHOR)}
+        onClick={() => select(PREAMBLE_ANCHOR)}
         className={`block rounded-md ${ITEM} ${isPreambleActive ? 'bg-primary/10 text-primary' : 'hover:bg-hover'}`}
       >
         Preamble
       </a>
-      <ContentsList parts={parts} activeAnchor={activeAnchor} onSelect={setActiveAnchor} />
+      <ContentsList parts={parts} activeAnchor={activeAnchor} onSelect={select} />
     </nav>
   );
 }

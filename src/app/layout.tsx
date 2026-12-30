@@ -5,16 +5,20 @@ import type { ReactNode } from 'react';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { ThemeScript } from '@/components/layout/theme-script';
+import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { OpinionSessionProvider } from '@/features/opinions/components/opinion-session-provider';
-import { WalletButton } from '@/features/wallet/components/wallet-button';
+import { AccountButton } from '@/features/profile/components/account-button';
+import { ProfileProvider } from '@/features/profile/components/profile-provider';
+import { ViewModeButton } from '@/features/view-mode/components/view-mode-button';
+import { ViewModeProvider } from '@/features/view-mode/components/view-mode-provider';
+import { getViewMode } from '@/features/view-mode/server/get-view-mode';
 import { WalletProvider } from '@/features/wallet/components/wallet-provider';
 
 import './globals.css';
 
 export const metadata: Metadata = {
   title: { default: 'GovCircle', template: '%s | GovCircle' },
-  description:
-    'Read every version of the Cardano Constitution, see what changed, and discuss amendments with the community.',
+  description: 'Read constitutions, see how they changed, and discuss amendments with the community.',
 };
 
 export const viewport: Viewport = { themeColor: '#0047b3' };
@@ -30,15 +34,23 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <ThemeScript nonce={nonce} />
       </head>
       <body className="flex min-h-dvh flex-col font-sans antialiased selection:bg-primary/25">
-        <WalletProvider>
-          <OpinionSessionProvider>
-            <SiteHeader>
-              <WalletButton />
-            </SiteHeader>
-            <main className="flex-1">{children}</main>
-            <SiteFooter />
-          </OpinionSessionProvider>
-        </WalletProvider>
+        <ViewModeProvider initial={await getViewMode()}>
+          <WalletProvider>
+            <ProfileProvider>
+              <OpinionSessionProvider>
+                <SiteHeader>
+                  <ViewModeButton />
+                  <span className="max-sm:hidden">
+                    <ThemeToggle />
+                  </span>
+                  <AccountButton />
+                </SiteHeader>
+                <main className="flex-1">{children}</main>
+                <SiteFooter />
+              </OpinionSessionProvider>
+            </ProfileProvider>
+          </WalletProvider>
+        </ViewModeProvider>
       </body>
     </html>
   );

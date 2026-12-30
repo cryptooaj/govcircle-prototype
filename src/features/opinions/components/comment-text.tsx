@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { communityRoutes } from '@/config/routes';
 import { amendmentAnchor } from '@/features/amendments/lib/amendment-anchor';
 
 import { commentAnchor } from '../lib/comment-anchor';
@@ -36,7 +37,11 @@ export function CommentText({ text, versions }: { text: string; versions: Refere
           case 'version': {
             const version = versions.find((option) => option.version === Number(segment.version));
             return version ? (
-              <Link key={index} href={`/constitution/${version.version}`} className={LINK_STYLE}>
+              <Link
+                key={index}
+                href={communityRoutes(version.communityId).version(version.version)}
+                className={LINK_STYLE}
+              >
                 Constitution {version.version}
               </Link>
             ) : (

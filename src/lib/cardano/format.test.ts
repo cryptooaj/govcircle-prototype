@@ -9,5 +9,5 @@ it('formats ADA', () => {
 
 it('shortens long ids only', () => {
   expect(shorten('stake1u9ylzsgxaa6xctf4juup682', 6, 4)).toBe('stake1…p682');
-  expect(shorten('$yuta')).toBe('$yuta');
+  expect(shorten('$handle')).toBe('$handle');
 });

@@ -1,4 +1,5 @@
 import type { Amendment } from '@/features/amendments/types';
+import type { ConstitutionVersionSummary } from '@/features/constitution/types';
 import type { Person } from '@/features/people/types';
 
 export const OPINION_STATUSES = ['Live', 'Voting', 'Ratified', 'Denied', 'Closed', 'Draft'] as const;
@@ -50,6 +51,8 @@ export interface OpinionContent {
 
 export interface Opinion extends OpinionContent {
   id: string;
+  /** Whose constitution it is about. */
+  communityId: string;
   author: Person;
   status: OpinionStatus;
   /** ISO 8601, in UTC. */
@@ -61,7 +64,7 @@ export interface Opinion extends OpinionContent {
 /** What a list of opinions needs. */
 export interface OpinionSummary extends Pick<
   Opinion,
-  'id' | 'author' | 'intent' | 'status' | 'createdAt' | 'updatedAt'
+  'id' | 'communityId' | 'author' | 'intent' | 'status' | 'createdAt' | 'updatedAt'
 > {
   amendmentCount: number;
   commentCount: number;
@@ -70,5 +73,5 @@ export interface OpinionSummary extends Pick<
 /** What a comment can point to. */
 export interface ReferenceOptions {
   people: Pick<Person, 'username' | 'handle'>[];
-  versions: { version: number; label: string }[];
+  versions: Pick<ConstitutionVersionSummary, 'communityId' | 'version' | 'label'>[];
 }

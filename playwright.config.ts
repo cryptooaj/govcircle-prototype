@@ -12,7 +12,11 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${PORT}`, trace: 'on-first-retry' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'phone', use: { ...devices['Pixel 7'] }, testMatch: 'pages.spec.ts' },
+    {
+      name: 'phone',
+      use: { ...devices['Pixel 7'], viewport: { width: 360, height: 780 } },
+      testMatch: 'pages.spec.ts',
+    },
   ],
   webServer: {
     command: `npm run start -- --port ${PORT}`,

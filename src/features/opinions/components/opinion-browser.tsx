@@ -24,13 +24,20 @@ const SORT_LABELS: Record<OpinionSort, string> = {
 const NO_FILTERS = { search: '', status: null as OpinionStatus | null, page: 1 };
 
 /** All opinions with search, filters and pages. Includes what the visitor wrote in this tab. */
-export function OpinionBrowser({ opinions }: { opinions: OpinionSummary[] }) {
+export function OpinionBrowser({
+  communityId,
+  opinions,
+}: {
+  communityId: string;
+  opinions: OpinionSummary[];
+}) {
   const { ownOpinions, changedComments } = useOpinionSession();
   const [filters, setFilters] = useState(NO_FILTERS);
   const [sort, setSort] = useState<OpinionSort>('updated');
   const { search, status, page } = filters;
 
-  const all = [...ownOpinions.map(summarizeOpinion), ...opinions].map((opinion) => ({
+  const own = ownOpinions.filter((opinion) => opinion.communityId === communityId).map(summarizeOpinion);
+  const all = [...own, ...opinions].map((opinion) => ({
     ...opinion,
     commentCount: changedComments[opinion.id]?.length ?? opinion.commentCount,
   }));

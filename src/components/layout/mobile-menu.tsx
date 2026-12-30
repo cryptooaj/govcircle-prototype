@@ -8,6 +8,7 @@ import { IconButton } from '@/components/ui/button';
 import { Dialog, DialogBody } from '@/components/ui/dialog';
 import { NAVIGATION, PLANNED_AREAS } from '@/config/navigation';
 
+import { ThemeToggle } from './theme-toggle';
 import { useActiveNavigation } from './use-active-navigation';
 
 /** The menu button and its drawer on small screens. */
@@ -35,6 +36,10 @@ export function MobileMenu() {
                 </Link>
               ))}
             </nav>
+            <div className="mt-6 flex items-center justify-between border-t border-border pt-4 font-semibold sm:hidden">
+              Light or dark
+              <ThemeToggle />
+            </div>
             <div className="mt-6 border-t border-border pt-4 text-[15px] text-muted">
               <p className="mb-1 font-semibold">Planned</p>
               <p>{PLANNED_AREAS.join(', ')}</p>

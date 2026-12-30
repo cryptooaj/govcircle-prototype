@@ -13,7 +13,7 @@ const TIMEOUT_MS = 10_000;
 
 interface KoiosRequest<Row extends z.ZodType> {
   network: CardanoNetwork;
-  endpoint: 'tip' | 'account_info' | 'drep_info';
+  endpoint: 'tip' | 'account_info' | 'drep_info' | 'pool_info' | 'committee_info';
   row: Row;
   body?: Record<string, string[]>;
   /** Seconds to keep the answer. Left out for personal lookups, which are never stored. */

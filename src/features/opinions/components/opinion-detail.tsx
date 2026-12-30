@@ -2,6 +2,7 @@ import { Avatar } from '@/components/ui/avatar';
 import { Card } from '@/components/ui/card';
 import { ProposedChanges } from '@/features/amendments/components/proposed-changes';
 import { RoleBadges } from '@/features/people/components/role-badges';
+import { RoleIds } from '@/features/people/components/role-ids';
 import { formatDate } from '@/lib/dates';
 
 import type { Opinion, ReferenceOptions } from '../types';
@@ -31,6 +32,7 @@ export function OpinionDetail({ opinion, references }: { opinion: Opinion; refer
             </div>
             <OpinionStatusBadge status={opinion.status} />
           </div>
+          <RoleIds roles={author.roles} />
           <p className="mt-6 max-w-[65ch] font-serif text-xl leading-relaxed whitespace-pre-line">
             {opinion.intent}
           </p>

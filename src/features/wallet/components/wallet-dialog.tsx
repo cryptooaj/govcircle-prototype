@@ -83,8 +83,8 @@ export function WalletDialog({ onClose }: { onClose: () => void }) {
 
         <p className="flex gap-3 rounded-xl bg-surface-muted p-3 text-sm text-muted">
           <ShieldCheck size={18} className="mt-0.5 shrink-0 text-success" aria-hidden="true" />
-          GovCircle reads your address, balance and DRep key. It cannot move funds and will never ask for your
-          recovery phrase.
+          Connecting only shares your address, balance and DRep key. GovCircle cannot move funds and will
+          never ask for your recovery phrase.
         </p>
 
         <button

@@ -3,8 +3,10 @@ import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { CopyableId } from '@/components/ui/copyable-id';
 import { ExternalLink } from '@/components/ui/external-link';
 import type { GovernanceStatus } from '@/features/governance/types';
+import { ShownIn } from '@/features/view-mode/components/shown-in';
 import { formatAda } from '@/lib/cardano/format';
 
 import { describeDelegation } from '../lib/describe-delegation';
@@ -55,18 +57,23 @@ export function DelegationCard({ account, governance, onRetry }: DelegationCardP
           <p className="text-lg font-bold">{delegation.title}</p>
           <p className="mt-1 text-muted">{delegation.text}</p>
         </div>
-        <dl className="my-4 grid gap-4 sm:grid-cols-2">
-          <div>
-            <dt className="text-sm text-muted">Stake key</dt>
-            <dd className="font-semibold">
-              {status.isStakeRegistered ? 'Registered' : 'Not registered yet'}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-sm text-muted">Are you a DRep?</dt>
-            <dd className="font-semibold">{describeDrepStatus(status, account.drepId !== null)}</dd>
-          </div>
-        </dl>
+        <ShownIn mode="professional">
+          {status.delegatedDrep?.startsWith('drep1') && (
+            <CopyableId label="Your DRep" value={status.delegatedDrep} />
+          )}
+          <dl className="my-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <dt className="text-sm text-muted">Stake key</dt>
+              <dd className="font-semibold">
+                {status.isStakeRegistered ? 'Registered' : 'Not registered yet'}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-sm text-muted">Are you a DRep?</dt>
+              <dd className="font-semibold">{describeDrepStatus(status, account.drepId !== null)}</dd>
+            </div>
+          </dl>
+        </ShownIn>
         <ExternalLink href={GOVTOOL_URL[account.network]}>Change your delegation in GovTool</ExternalLink>
       </>
     );

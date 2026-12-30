@@ -1,5 +1,3 @@
-import { shorten } from '@/lib/cardano/format';
-
 /** Explains where an account's vote goes, in words a newcomer understands. */
 export function describeDelegation(delegatedDrep: string | null): { title: string; text: string } {
   switch (delegatedDrep) {
@@ -19,6 +17,9 @@ export function describeDelegation(delegatedDrep: string | null): { title: strin
         text: 'Your ADA counts as Yes on motions of no confidence and No on every other action.',
       };
     default:
-      return { title: 'You are represented by a DRep', text: shorten(delegatedDrep, 16, 8) };
+      return {
+        title: 'You are represented by a DRep',
+        text: 'The representative you chose votes with your ADA. You can change this at any time.',
+      };
   }
 }

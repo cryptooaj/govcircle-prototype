@@ -6,6 +6,7 @@ import { filterOpinions } from './filter-opinions';
 
 const opinion = (id: string, changes: Partial<OpinionSummary> = {}): OpinionSummary => ({
   id,
+  communityId: 'cardano',
   author: { username: 'Ada', handle: '$ada', avatarUrl: '', roles: [] },
   intent: 'Lower the fees',
   status: 'Live',

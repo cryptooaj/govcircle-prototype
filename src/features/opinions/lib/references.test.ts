@@ -26,8 +26,8 @@ describe('suggestions', () => {
       { username: 'Bee', handle: '$bee' },
     ],
     versions: [
-      { version: 2.3, label: 'Version 2.3' },
-      { version: 2, label: 'Version 2' },
+      { communityId: 'cardano', version: 2.3, label: 'Version 2.3' },
+      { communityId: 'cardano', version: 2, label: 'Version 2' },
     ],
   };
   const labels = (text: string) => suggestReferences(text, options, 12).map(({ label }) => label);

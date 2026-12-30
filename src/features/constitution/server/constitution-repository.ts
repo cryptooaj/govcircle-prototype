@@ -13,19 +13,19 @@ const newestFirst = sampleVersions.toSorted((a, b) => b.enactedEpoch - a.enacted
 const toSummary = ({ preamble, parts, rules, ...summary }: ConstitutionVersion): ConstitutionVersionSummary =>
   summary;
 
-export async function getVersionSummaries(): Promise<ConstitutionVersionSummary[]> {
-  return newestFirst.map(toSummary);
-}
-
 /** Every version with its full text, newest first. */
-export async function getVersions(): Promise<ConstitutionVersion[]> {
-  return newestFirst;
+export async function getVersions(communityId: string): Promise<ConstitutionVersion[]> {
+  return newestFirst.filter((version) => version.communityId === communityId);
 }
 
-export async function getLatestVersion(): Promise<ConstitutionVersion> {
-  return newestFirst[0]!;
+export async function getVersionSummaries(communityId: string): Promise<ConstitutionVersionSummary[]> {
+  return (await getVersions(communityId)).map(toSummary);
 }
 
-export async function getVersion(version: string): Promise<ConstitutionVersion | null> {
-  return newestFirst.find((candidate) => String(candidate.version) === version) ?? null;
+export async function getLatestVersion(communityId: string): Promise<ConstitutionVersion | null> {
+  return (await getVersions(communityId))[0] ?? null;
+}
+
+export async function getVersion(communityId: string, version: string): Promise<ConstitutionVersion | null> {
+  return (await getVersions(communityId)).find((candidate) => String(candidate.version) === version) ?? null;
 }

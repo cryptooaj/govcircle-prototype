@@ -12,10 +12,13 @@ import { sampleOpinions } from './sample-opinions';
 const recentFirst = sampleOpinions.toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 
 /** Most recently updated first. */
-export async function getOpinionSummaries(limit?: number): Promise<OpinionSummary[]> {
-  return recentFirst.slice(0, limit).map(summarizeOpinion);
+export async function getOpinionSummaries(communityId: string, limit?: number): Promise<OpinionSummary[]> {
+  return recentFirst
+    .filter((opinion) => opinion.communityId === communityId)
+    .slice(0, limit)
+    .map(summarizeOpinion);
 }
 
-export async function getOpinion(id: string): Promise<Opinion | null> {
-  return recentFirst.find((opinion) => opinion.id === id) ?? null;
+export async function getOpinion(communityId: string, id: string): Promise<Opinion | null> {
+  return recentFirst.find((opinion) => opinion.communityId === communityId && opinion.id === id) ?? null;
 }

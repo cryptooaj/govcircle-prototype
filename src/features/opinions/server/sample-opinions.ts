@@ -8,7 +8,8 @@ import type { Opinion } from '../types';
 export const sampleOpinions: Opinion[] = [
   {
     id: 'op-201',
-    author: people.yuta,
+    communityId: 'cardano',
+    author: people.haruto,
     intent:
       "The current economic parameters of the Cardano protocol are outdated and no longer serve the best interests of the single pool operators who form the backbone of our decentralization. My proposal seeks to drastically reduce the minimum fixed fee to allow smaller pools to compete fairly against multi-pool aggregators. Furthermore, we must acknowledge that Cardano is a global protocol. The constitution currently defaults to English, which creates a barrier to entry for the vibrant communities in Japan and Latin America. We must mandate that all 'Info' actions and constitution ratifications be professionally translated before voting begins. This is not just about fairness; it is about the security derived from a truly distributed and diverse consensus set. We need to act now before the small pools vanish completely from the ecosystem map.",
     status: 'Live',
@@ -24,11 +25,11 @@ export const sampleOpinions: Opinion[] = [
         duration: '1h 30m',
         status: 'Finished',
         platform: 'x',
-        link: 'https://twitter.com/i/spaces/yuta_space',
+        link: 'https://example.com/events/1',
         hosts: [
-          { person: people.yuta, duty: 'Host' },
-          { person: people.bee, duty: 'Co-Host' },
-          { person: people.cerny, duty: 'Speaker' },
+          { person: people.haruto, duty: 'Host' },
+          { person: people.amara, duty: 'Co-Host' },
+          { person: people.viktor, duty: 'Speaker' },
         ],
       },
       {
@@ -39,10 +40,10 @@ export const sampleOpinions: Opinion[] = [
         duration: '2h 00m',
         status: 'Live',
         platform: 'discord',
-        link: 'https://discord.gg/cardano-japan',
+        link: 'https://example.com/events/2',
         hosts: [
-          { person: people.yuta, duty: 'Host' },
-          { person: people.pete, duty: 'Speaker' },
+          { person: people.haruto, duty: 'Host' },
+          { person: people.marcus, duty: 'Speaker' },
         ],
       },
     ],
@@ -208,7 +209,7 @@ export const sampleOpinions: Opinion[] = [
     comments: [
       {
         id: '1',
-        author: people.bee,
+        author: people.amara,
         text: 'This is exactly what we need. The fee structure has been crushing small pools for years. I particularly support \\a 5 regarding the fixed 170 ADA limit.',
         parentId: null,
         likedBy: ['u1', 'u2', 'u3'],
@@ -217,7 +218,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '2',
-        author: people.cerny,
+        author: people.viktor,
         text: 'I agree with the sentiment, but is hardcoding 170 ADA in the constitution wise? Refer to \\c 2.3 Article V, we usually leave specific params to the guardrails.',
         parentId: '1',
         likedBy: ['u4'],
@@ -226,7 +227,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '3',
-        author: people.yuta,
+        author: people.haruto,
         text: 'It is necessary because the guardrails have been ignored too often. We need constitutional protection for small operators.',
         parentId: '2',
         likedBy: ['u6'],
@@ -235,7 +236,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '4',
-        author: people.phil,
+        author: people.oliver,
         text: 'The translation mandate in \\a 3 is excellent. Educational content needs this too.',
         parentId: null,
         likedBy: ['u10'],
@@ -244,8 +245,8 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '5',
-        author: people.linda,
-        text: 'Totally agree Phil. We are missing out on so much LATAM participation.',
+        author: people.elena,
+        text: 'Totally agree Oliver. We are missing out on so much LATAM participation.',
         parentId: '4',
         likedBy: ['u12'],
         dislikedBy: [],
@@ -253,7 +254,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '6',
-        author: people.ktorz,
+        author: people.lucien,
         text: "Make sure the translation verification process doesn't slow down emergency hotfixes.",
         parentId: '4',
         likedBy: ['u13'],
@@ -262,7 +263,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '7',
-        author: people.hornan,
+        author: people.simon,
         text: 'Does this affect existing pools immediately or after the next hard fork?',
         parentId: '1',
         likedBy: ['u16'],
@@ -271,8 +272,8 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '8',
-        author: people.pete,
-        text: 'Great initiative Yuta san.',
+        author: people.marcus,
+        text: 'Great initiative Haruto san.',
         parentId: null,
         likedBy: ['u17'],
         dislikedBy: [],
@@ -282,7 +283,8 @@ export const sampleOpinions: Opinion[] = [
   },
   {
     id: 'op-202',
-    author: people.pete,
+    communityId: 'cardano',
+    author: people.marcus,
     intent:
       'Governance Accessibility is a critical failure point. The current governance tools are desktop-centric and alienate 60% of global users who rely on mobile. I propose an amendment to Article III mandating that all voting interfaces must meet WCAG 2.1 AA standards and support mobile-native wallets. Additionally, the registration process for DReps is overly complex; we must simplify the on-chain metadata requirements to encourage broader participation from non-technical community leaders. Complexity is a form of centralization.',
     status: 'Voting',
@@ -297,10 +299,10 @@ export const sampleOpinions: Opinion[] = [
         duration: '48h 00m',
         status: 'Upcoming',
         platform: 'discord',
-        link: 'https://discord.gg/cardano-mobile',
+        link: 'https://example.com/events/3',
         hosts: [
-          { person: people.pete, duty: 'Host' },
-          { person: people.ktorz, duty: 'Speaker' },
+          { person: people.marcus, duty: 'Host' },
+          { person: people.lucien, duty: 'Speaker' },
         ],
       },
     ],
@@ -464,7 +466,7 @@ export const sampleOpinions: Opinion[] = [
     comments: [
       {
         id: '9',
-        author: people.ktorz,
+        author: people.lucien,
         text: 'Accessibility is often overlooked. I support \\a 1 fully. WCAG standards are a must for government-grade software.',
         parentId: null,
         likedBy: ['u200', 'u201'],
@@ -473,8 +475,8 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '10',
-        author: people.pete,
-        text: 'Thanks KtorZ. We need to make sure the CIPs reflect this too.',
+        author: people.marcus,
+        text: 'Thanks Lucien. We need to make sure the CIPs reflect this too.',
         parentId: '9',
         likedBy: ['u202'],
         dislikedBy: [],
@@ -482,7 +484,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '11',
-        author: people.phil,
+        author: people.oliver,
         text: 'Simplifying DRep registration in \\a 3 is risky. We need MORE info on DReps, not less, to make informed votes.',
         parentId: null,
         likedBy: ['u203', 'u204'],
@@ -491,8 +493,8 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '12',
-        author: people.bee,
-        text: "I agree with Phil. Maybe make the UI better, but don't reduce the data requirements.",
+        author: people.amara,
+        text: "I agree with Oliver. Maybe make the UI better, but don't reduce the data requirements.",
         parentId: '11',
         likedBy: ['u206'],
         dislikedBy: [],
@@ -500,7 +502,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '13',
-        author: people.yuta,
+        author: people.haruto,
         text: 'Japanese mobile users find the current tools impossible. \\c 2.3 Article III Section 5 needs this update.',
         parentId: null,
         likedBy: ['u207'],
@@ -509,7 +511,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '14',
-        author: people.hornan,
+        author: people.simon,
         text: "Does 'mobile-native wallet connectors' in \\a 5 imply a specific standard like WalletConnect?",
         parentId: null,
         likedBy: ['u210'],
@@ -518,7 +520,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '15',
-        author: people.pete,
+        author: people.marcus,
         text: 'Yes, or CIP-30/CIP-95 extensions for mobile.',
         parentId: '14',
         likedBy: ['u211'],
@@ -529,7 +531,8 @@ export const sampleOpinions: Opinion[] = [
   },
   {
     id: 'op-203',
-    author: people.linda,
+    communityId: 'cardano',
+    author: people.elena,
     intent:
       "Decentralization is slipping away. Large multi-pool operators and centralized exchanges are capturing too much voting power. My proposal is to implement a 'Quadratic Voting' mechanism for DReps to dilute the power of whales. Additionally, we need to enshrine the right to privacy and permissionless participation. No identity verification should ever be required to run a node or vote. The constitution must explicitly forbid KYC checks at the protocol layer.",
     status: 'Ratified',
@@ -544,10 +547,10 @@ export const sampleOpinions: Opinion[] = [
         duration: '1h 30m',
         status: 'Finished',
         platform: 'x',
-        link: 'https://twitter.com/i/spaces/qv_workshop',
+        link: 'https://example.com/events/4',
         hosts: [
-          { person: people.linda, duty: 'Host' },
-          { person: people.cerny, duty: 'Co-Host' },
+          { person: people.elena, duty: 'Host' },
+          { person: people.viktor, duty: 'Co-Host' },
         ],
       },
       {
@@ -558,10 +561,10 @@ export const sampleOpinions: Opinion[] = [
         duration: '1h 00m',
         status: 'Canceled',
         platform: 'youtube',
-        link: 'https://youtube.com/cryptofly',
+        link: 'https://example.com/events/5',
         hosts: [
-          { person: people.linda, duty: 'Host' },
-          { person: people.bee, duty: 'Speaker' },
+          { person: people.elena, duty: 'Host' },
+          { person: people.amara, duty: 'Speaker' },
         ],
       },
     ],
@@ -738,7 +741,7 @@ export const sampleOpinions: Opinion[] = [
     comments: [
       {
         id: '16',
-        author: people.pete,
+        author: people.marcus,
         text: 'QV is interesting but hard to implement on-chain without identity. How do we prevent splitting wallets?',
         parentId: null,
         likedBy: ['u100'],
@@ -747,7 +750,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '17',
-        author: people.linda,
+        author: people.elena,
         text: 'We can use DID (Decentralized ID) proofs, but it must be optional. See \\a 1 logic.',
         parentId: '16',
         likedBy: ['u102'],
@@ -756,7 +759,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '18',
-        author: people.bee,
+        author: people.amara,
         text: 'I strongly support the No KYC clause in \\a 3. Governments are cracking down.',
         parentId: null,
         likedBy: ['u103'],
@@ -765,7 +768,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '19',
-        author: people.yuta,
+        author: people.haruto,
         text: 'Privacy is key for safety in some regions. Agreed.',
         parentId: '18',
         likedBy: ['u106'],
@@ -774,7 +777,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '20',
-        author: people.hornan,
+        author: people.simon,
         text: 'Removing DRep compensation in \\a 7 is a mistake. Only the rich will afford to be DReps.',
         parentId: null,
         likedBy: ['u107'],
@@ -783,8 +786,8 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '21',
-        author: people.peyton,
-        text: 'Agreed Mike. Professional governance requires pay.',
+        author: people.jordan,
+        text: 'Agreed Simon. Professional governance requires pay.',
         parentId: '21',
         likedBy: ['u110'],
         dislikedBy: [],
@@ -792,7 +795,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '22',
-        author: people.linda,
+        author: people.elena,
         text: 'It prevents corruption. We should pay for tasks, not for voting.',
         parentId: '21',
         likedBy: ['u111'],
@@ -801,7 +804,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '23',
-        author: people.cerny,
+        author: people.viktor,
         text: 'Term limits in \\a 8 are good.',
         parentId: null,
         likedBy: ['u113'],
@@ -810,7 +813,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '24',
-        author: people.phil,
+        author: people.oliver,
         text: 'ZK proofs are computationally heavy. Will this slow down the chain? Ref \\c 2.3 Article I Tenet 2',
         parentId: null,
         likedBy: ['u114'],
@@ -821,7 +824,8 @@ export const sampleOpinions: Opinion[] = [
   },
   {
     id: 'op-204',
-    author: people.peyton,
+    communityId: 'cardano',
+    author: people.jordan,
     intent:
       "Cardano has the best tech, but we are losing the narrative war. We need to weaponize our treasury for user acquisition, not just maintenance. My proposal involves a radical restructuring of Article IV to allow for 'Strategic Growth Allocations'. This would permit the treasury to fund large-scale partnerships, CEX listings for native tokens, and liquidity incentives for DeFi protocols. We cannot sit on a pile of ADA while liquidity drains to other chains. We need to be aggressive, commercial, and growth-oriented to survive the next cycle.",
     status: 'Voting',
@@ -836,10 +840,10 @@ export const sampleOpinions: Opinion[] = [
         duration: '1h 00m',
         status: 'Upcoming',
         platform: 'youtube',
-        link: 'https://youtube.com/bigpey',
+        link: 'https://example.com/events/6',
         hosts: [
-          { person: people.peyton, duty: 'Host' },
-          { person: people.linda, duty: 'Speaker' },
+          { person: people.jordan, duty: 'Host' },
+          { person: people.elena, duty: 'Speaker' },
         ],
       },
       {
@@ -851,10 +855,10 @@ export const sampleOpinions: Opinion[] = [
         duration: '1h 30m',
         status: 'Live',
         platform: 'x',
-        link: 'https://twitter.com/i/spaces/growth_ama',
+        link: 'https://example.com/events/7',
         hosts: [
-          { person: people.peyton, duty: 'Host' },
-          { person: people.pete, duty: 'Co-Host' },
+          { person: people.jordan, duty: 'Host' },
+          { person: people.marcus, duty: 'Co-Host' },
         ],
       },
     ],
@@ -1072,7 +1076,7 @@ export const sampleOpinions: Opinion[] = [
     comments: [
       {
         id: '25',
-        author: people.linda,
+        author: people.elena,
         text: "We need to be careful. Treasury drains for 'marketing' often end up in waste. I worry about \\a 1 relaxing the reserves.",
         parentId: null,
         likedBy: ['u50'],
@@ -1081,7 +1085,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '26',
-        author: people.peyton,
+        author: people.jordan,
         text: "The risk of doing nothing is higher. We are ghost chains if we don't get users. Refer to \\c 2.3 preamble.",
         parentId: '25',
         likedBy: ['u54'],
@@ -1090,7 +1094,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '27',
-        author: people.pete,
+        author: people.marcus,
         text: 'I support the ROI requirement in \\a 6. Accountability is key.',
         parentId: null,
         likedBy: ['u57'],
@@ -1099,7 +1103,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '28',
-        author: people.bee,
+        author: people.amara,
         text: 'Bridges are dangerous. Do we really want to fund them directly?',
         parentId: null,
         likedBy: ['u59'],
@@ -1108,7 +1112,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '29',
-        author: people.ktorz,
+        author: people.lucien,
         text: "Only if they are trustless. We shouldn't fund multisigs.",
         parentId: '28',
         likedBy: ['u62'],
@@ -1117,7 +1121,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '30',
-        author: people.hornan,
+        author: people.simon,
         text: 'What happens if the marketing committee fails their KPIs?',
         parentId: null,
         likedBy: ['u64'],
@@ -1126,7 +1130,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '31',
-        author: people.peyton,
+        author: people.jordan,
         text: 'They get dissolved and funding stops.',
         parentId: '30',
         likedBy: ['u65'],
@@ -1135,7 +1139,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '32',
-        author: people.yuta,
+        author: people.haruto,
         text: 'Japan needs specific marketing budget too.',
         parentId: null,
         likedBy: ['u66'],
@@ -1146,7 +1150,8 @@ export const sampleOpinions: Opinion[] = [
   },
   {
     id: 'op-205',
-    author: people.phil,
+    communityId: 'cardano',
+    author: people.oliver,
     intent:
       "Security and education are the bedrock of Cardano. We cannot allow the treasury to become a slush fund for unverified projects. My proposal enforces a strict 'Audit First' policy. Any project requesting over 100k ADA must have a completed third-party security audit before the governance vote can proceed. Furthermore, I am introducing a Constitutional requirement that 5% of all treasury outflows be directed specifically towards developer education and academic research to ensure the long-term maintainability of the protocol.",
     status: 'Draft',
@@ -1376,7 +1381,7 @@ export const sampleOpinions: Opinion[] = [
     comments: [
       {
         id: '33',
-        author: people.ktorz,
+        author: people.lucien,
         text: 'Formal verification is expensive and slow. We need to balance this, see \\c 2.3 Article I Tenet 1 regarding expediency.',
         parentId: null,
         likedBy: ['u80'],
@@ -1385,7 +1390,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '34',
-        author: people.phil,
+        author: people.oliver,
         text: 'Security failures are more expensive. We cannot rush.',
         parentId: '33',
         likedBy: ['u82'],
@@ -1394,7 +1399,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '35',
-        author: people.cerny,
+        author: people.viktor,
         text: 'I support the 5% education bucket in \\a 3. We need more Plutus devs.',
         parentId: null,
         likedBy: ['u84'],
@@ -1403,7 +1408,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '36',
-        author: people.hornan,
+        author: people.simon,
         text: 'Who manages the Ethics board in \\a 8?',
         parentId: null,
         likedBy: ['u85'],
@@ -1412,7 +1417,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '37',
-        author: people.phil,
+        author: people.oliver,
         text: 'It would be elected by SPOs.',
         parentId: '36',
         likedBy: ['u86'],
@@ -1421,7 +1426,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '38',
-        author: people.linda,
+        author: people.elena,
         text: 'Removing liquid democracy in \\a 10 seems extreme. Why?',
         parentId: null,
         likedBy: ['u87'],
@@ -1430,7 +1435,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '39',
-        author: people.phil,
+        author: people.oliver,
         text: 'It allows for vote buying. We need 1-person-1-vote eventually.',
         parentId: '38',
         likedBy: [],
@@ -1439,7 +1444,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '40',
-        author: people.bee,
+        author: people.amara,
         text: 'Does the audit requirement apply to Catalyst proposals too?',
         parentId: null,
         likedBy: ['u92'],
@@ -1448,7 +1453,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '41',
-        author: people.phil,
+        author: people.oliver,
         text: 'Only those requesting direct treasury withdrawals via governance actions.',
         parentId: '40',
         likedBy: ['u93'],
@@ -1457,7 +1462,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '42',
-        author: people.peyton,
+        author: people.jordan,
         text: 'This slows down marketing efforts significantly.',
         parentId: null,
         likedBy: ['u94'],
@@ -1468,7 +1473,8 @@ export const sampleOpinions: Opinion[] = [
   },
   {
     id: 'op-206',
-    author: people.ktorz,
+    communityId: 'cardano',
+    author: people.lucien,
     intent:
       "The rapid evolution of our governance tooling has outpaced our standards. We are seeing proprietary silos emerge where open source should be the norm. My intention is to amend Article IX to strictly define 'Community Tooling'. Any software funded by the treasury must be open-sourced under permissive licenses (Apache 2.0 or MIT). Additionally, we need to formalize the CIP (Cardano Improvement Proposal) process within the constitution itself, ensuring that technical governance remains meritocratic and peer-reviewed, rather than becoming a popularity contest among DReps who may lack engineering context.",
     status: 'Voting',
@@ -1483,10 +1489,10 @@ export const sampleOpinions: Opinion[] = [
         duration: '2h 00m',
         status: 'Upcoming',
         platform: 'discord',
-        link: 'https://discord.gg/cardano-devs',
+        link: 'https://example.com/events/8',
         hosts: [
-          { person: people.ktorz, duty: 'Host' },
-          { person: people.phil, duty: 'Co-Host' },
+          { person: people.lucien, duty: 'Host' },
+          { person: people.oliver, duty: 'Co-Host' },
         ],
       },
       {
@@ -1497,8 +1503,8 @@ export const sampleOpinions: Opinion[] = [
         duration: '1h 30m',
         status: 'Live',
         platform: 'youtube',
-        link: 'https://youtube.com/ktorz_dev',
-        hosts: [{ person: people.ktorz, duty: 'Host' }],
+        link: 'https://example.com/events/9',
+        hosts: [{ person: people.lucien, duty: 'Host' }],
       },
     ],
     amendments: [
@@ -1705,7 +1711,7 @@ export const sampleOpinions: Opinion[] = [
     comments: [
       {
         id: '43',
-        author: people.phil,
+        author: people.oliver,
         text: 'This is crucial. We have seen too many projects take money and deliver closed binaries. I support \\a 1 fully.',
         parentId: null,
         likedBy: ['u20'],
@@ -1714,7 +1720,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '44',
-        author: people.pete,
+        author: people.marcus,
         text: 'Does this apply to marketing tools as well? Or just node infrastructure?',
         parentId: '43',
         likedBy: ['u25'],
@@ -1723,7 +1729,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '45',
-        author: people.ktorz,
+        author: people.lucien,
         text: 'Primarily node infrastructure and voting clients. Marketing is separate.',
         parentId: '44',
         likedBy: ['u26'],
@@ -1732,7 +1738,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '46',
-        author: people.yuta,
+        author: people.haruto,
         text: 'Japanese community devs would love to participate in the CIP process if it is more accessible.',
         parentId: null,
         likedBy: ['u28'],
@@ -1741,7 +1747,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '47',
-        author: people.cerny,
+        author: people.viktor,
         text: "The definition of 'recognized core maintainers' in \\a 10 needs to be very precise to avoid cabals.",
         parentId: null,
         likedBy: ['u30'],
@@ -1750,8 +1756,8 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '48',
-        author: people.hornan,
-        text: 'Agreed Nicolas. Who appoints them?',
+        author: people.simon,
+        text: 'Agreed Viktor. Who appoints them?',
         parentId: '47',
         likedBy: ['u33'],
         dislikedBy: [],
@@ -1759,7 +1765,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '49',
-        author: people.peyton,
+        author: people.jordan,
         text: "We should ensure this doesn't stifle commercial innovation on top of Cardano though.",
         parentId: '43',
         likedBy: ['u34'],
@@ -1768,7 +1774,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '50',
-        author: people.linda,
+        author: people.elena,
         text: 'Open source is the only way to verify security. Look at \\c 2.3 Article I Tenet 2.',
         parentId: null,
         likedBy: ['u38'],
@@ -1777,7 +1783,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '51',
-        author: people.bee,
+        author: people.amara,
         text: 'Testnet incentives are long overdue.',
         parentId: null,
         likedBy: ['u40'],
@@ -1786,8 +1792,8 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '52',
-        author: people.ktorz,
-        text: 'Exactly Bee. We need builders testing breaking changes before they hit mainnet.',
+        author: people.lucien,
+        text: 'Exactly Amara. We need builders testing breaking changes before they hit mainnet.',
         parentId: '51',
         likedBy: ['u41'],
         dislikedBy: [],
@@ -1795,7 +1801,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '53',
-        author: people.phil,
+        author: people.oliver,
         text: 'We need more devs.',
         parentId: null,
         likedBy: ['u42'],
@@ -1806,7 +1812,8 @@ export const sampleOpinions: Opinion[] = [
   },
   {
     id: 'op-207',
-    author: people.bee,
+    communityId: 'cardano',
+    author: people.amara,
     intent:
       "Decentralization does not mean lack of accountability. The 'encouraged' code of conduct currently in the constitution is insufficient to protect our community from bad actors. My proposal mandates a signed, legally binding Code of Ethics for all registered DReps and CC members, with on-chain revocation triggers for hate speech, doxxing, or confirmed financial fraud. We must prioritize the safety and dignity of all participants to foster a healthy political environment.",
     status: 'Draft',
@@ -1821,10 +1828,10 @@ export const sampleOpinions: Opinion[] = [
         duration: '1h 30m',
         status: 'Upcoming',
         platform: 'x',
-        link: 'https://twitter.com/i/spaces/ethics_web3',
+        link: 'https://example.com/events/10',
         hosts: [
-          { person: people.bee, duty: 'Host' },
-          { person: people.linda, duty: 'Speaker' },
+          { person: people.amara, duty: 'Host' },
+          { person: people.elena, duty: 'Speaker' },
         ],
       },
     ],
@@ -1990,7 +1997,7 @@ export const sampleOpinions: Opinion[] = [
     comments: [
       {
         id: '54',
-        author: people.linda,
+        author: people.elena,
         text: "This is a slippery slope. 'Hate speech' definitions vary globally. We risk censorship. See \\c 2.3 Preamble regarding open participation.",
         parentId: null,
         likedBy: ['u220'],
@@ -1999,7 +2006,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '55',
-        author: people.bee,
+        author: people.amara,
         text: 'We can define it based on UN standards. We cannot allow toxicity to drive away builders.',
         parentId: '54',
         likedBy: ['u224'],
@@ -2008,7 +2015,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '56',
-        author: people.hornan,
+        author: people.simon,
         text: 'I support the anti-bribery clause in \\a 5. Vote buying is rampant.',
         parentId: null,
         likedBy: ['u226'],
@@ -2017,7 +2024,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '57',
-        author: people.ktorz,
+        author: people.lucien,
         text: "On-chain revocation is technically hard. Who triggers it? A multisig? That's centralization.",
         parentId: null,
         likedBy: ['u228'],
@@ -2026,7 +2033,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '58',
-        author: people.bee,
+        author: people.amara,
         text: 'It would be triggered by a specific governance action type, voted on by SPOs.',
         parentId: '57',
         likedBy: ['u230'],
@@ -2035,7 +2042,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '59',
-        author: people.pete,
+        author: people.marcus,
         text: 'I like the Whistleblower channel idea in \\a 7.',
         parentId: null,
         likedBy: ['u231'],
@@ -2044,7 +2051,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '60',
-        author: people.yuta,
+        author: people.haruto,
         text: 'In Japan, anonymous reporting is culturally important. I support this.',
         parentId: '59',
         likedBy: ['u232'],
@@ -2055,7 +2062,8 @@ export const sampleOpinions: Opinion[] = [
   },
   {
     id: 'op-208',
-    author: people.hornan,
+    communityId: 'cardano',
+    author: people.simon,
     intent:
       "We are ignoring the hardware reality. As an SPO, I see the network struggle during high load. Governance actions that bloat the ledger size without increasing throughput are dangerous. I propose a 'Lean Ledger' amendment to Article IX, requiring all on-chain metadata for governance to be compressed or stored via IPFS pointers only. Furthermore, we must mandate dynamic block sizing adjustments based on epoch load to ensure the network remains performant for simple transactions, prioritizing value transfer over governance chatter.",
     status: 'Voting',
@@ -2238,7 +2246,7 @@ export const sampleOpinions: Opinion[] = [
     comments: [
       {
         id: '61',
-        author: people.ktorz,
+        author: people.lucien,
         text: 'Technically sound. \\a 1 is best practice anyway, but enforcing it on-chain needs new ledger rules.',
         parentId: null,
         likedBy: ['u240'],
@@ -2247,7 +2255,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '62',
-        author: people.phil,
+        author: people.oliver,
         text: 'Prioritizing financial tx over governance in \\a 3 is controversial. Governance is what secures the chain long-term.',
         parentId: null,
         likedBy: ['u243'],
@@ -2256,7 +2264,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '63',
-        author: people.hornan,
+        author: people.simon,
         text: 'If the chain halts because of metadata bloat, there is no governance. Performance is security.',
         parentId: '62',
         likedBy: ['u246'],
@@ -2265,7 +2273,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '64',
-        author: people.linda,
+        author: people.elena,
         text: 'I worry about \\a 5 making governance expensive for small players. Dynamic fees hurt the poor.',
         parentId: null,
         likedBy: ['u248'],
@@ -2274,8 +2282,8 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '65',
-        author: people.bee,
-        text: 'Agreed Linda. We need a waiver system.',
+        author: people.amara,
+        text: 'Agreed Elena. We need a waiver system.',
         parentId: '64',
         likedBy: ['u250'],
         dislikedBy: [],
@@ -2283,7 +2291,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '66',
-        author: people.pete,
+        author: people.marcus,
         text: '500ms propagation limit in \\a 8 is very strict. Can the network handle that globally?',
         parentId: null,
         likedBy: ['u251'],
@@ -2292,7 +2300,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '67',
-        author: people.hornan,
+        author: people.simon,
         text: 'It must, or we lose sync.',
         parentId: '66',
         likedBy: ['u252'],
@@ -2301,7 +2309,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '68',
-        author: people.ktorz,
+        author: people.lucien,
         text: 'Compression is good.',
         parentId: null,
         likedBy: ['u253'],
@@ -2312,7 +2320,8 @@ export const sampleOpinions: Opinion[] = [
   },
   {
     id: 'op-209',
-    author: people.cerny,
+    communityId: 'cardano',
+    author: people.viktor,
     intent:
       "Interoperability is not just about bridges; it is about shared security standards. My proposal adds a 'Sidechain Constitution' clause to Article I. Any sidechain securing more than 10M ADA must adhere to the same basic tenets as the main chain regarding censorship resistance and open access. We cannot allow the Cardano brand to be diluted by centralized L2s that claim to be 'Cardano-native' while operating multisigs with no oversight.",
     status: 'Draft',
@@ -2327,10 +2336,10 @@ export const sampleOpinions: Opinion[] = [
         duration: '2h 00m',
         status: 'Upcoming',
         platform: 'discord',
-        link: 'https://discord.gg/sidechains',
+        link: 'https://example.com/events/11',
         hosts: [
-          { person: people.cerny, duty: 'Host' },
-          { person: people.ktorz, duty: 'Speaker' },
+          { person: people.viktor, duty: 'Host' },
+          { person: people.lucien, duty: 'Speaker' },
         ],
       },
       {
@@ -2341,8 +2350,8 @@ export const sampleOpinions: Opinion[] = [
         duration: '1h 30m',
         status: 'Finished',
         platform: 'x',
-        link: 'https://twitter.com/i/spaces/bridges',
-        hosts: [{ person: people.cerny, duty: 'Host' }],
+        link: 'https://example.com/events/12',
+        hosts: [{ person: people.viktor, duty: 'Host' }],
       },
     ],
     amendments: [
@@ -2495,7 +2504,7 @@ export const sampleOpinions: Opinion[] = [
     comments: [
       {
         id: '69',
-        author: people.ktorz,
+        author: people.lucien,
         text: 'Enforcing tenets on sidechains is hard. They are sovereign chains.',
         parentId: null,
         likedBy: ['u260'],
@@ -2504,7 +2513,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '70',
-        author: people.cerny,
+        author: people.viktor,
         text: 'If they use the Cardano brand or treasury, they must comply.',
         parentId: '69',
         likedBy: ['u262'],
@@ -2513,7 +2522,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '71',
-        author: people.phil,
+        author: people.oliver,
         text: 'Circuit breakers in \\a 7 are essential. Look at the bridge hacks in 2024.',
         parentId: null,
         likedBy: ['u264'],
@@ -2522,7 +2531,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '72',
-        author: people.pete,
+        author: people.marcus,
         text: 'Will this stifle innovation on Partner Chains?',
         parentId: null,
         likedBy: ['u265'],
@@ -2531,7 +2540,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '73',
-        author: people.linda,
+        author: people.elena,
         text: 'It protects users. That is more important.',
         parentId: '72',
         likedBy: ['u266'],
@@ -2540,7 +2549,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '74',
-        author: people.hornan,
+        author: people.simon,
         text: 'Trustless light clients are heavy. Can we afford the on-chain verification costs?',
         parentId: null,
         likedBy: ['u268'],
@@ -2549,7 +2558,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '75',
-        author: people.cerny,
+        author: people.viktor,
         text: 'Mithril will solve this.',
         parentId: '74',
         likedBy: ['u269'],
@@ -2558,7 +2567,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '76',
-        author: people.yuta,
+        author: people.haruto,
         text: 'Japan is very interested in enterprise sidechains. Regulation might conflict with \\a 1.',
         parentId: null,
         likedBy: ['u270'],
@@ -2567,7 +2576,7 @@ export const sampleOpinions: Opinion[] = [
       },
       {
         id: '77',
-        author: people.bee,
+        author: people.amara,
         text: 'Ref \\c 2.3 Article I Tenet 5.',
         parentId: null,
         likedBy: ['u271'],

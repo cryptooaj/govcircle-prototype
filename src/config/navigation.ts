@@ -1,16 +1,15 @@
 import type { Route } from 'next';
 
-interface NavigationItem {
+import { HOME_ROUTE, PROFILE_ROUTE } from './routes';
+
+export interface NavigationItem {
   label: string;
   href: Route;
 }
 
 export const NAVIGATION: NavigationItem[] = [
-  { label: 'Overview', href: '/' },
-  { label: 'Constitution', href: '/constitution' },
-  { label: 'Changes', href: '/changes' },
-  { label: 'Opinions', href: '/opinions' },
-  { label: 'Wallet', href: '/wallet' },
+  { label: 'Constitutions', href: HOME_ROUTE },
+  { label: 'Profile', href: PROFILE_ROUTE },
 ];
 
 /** Areas of the product that have no page yet. */

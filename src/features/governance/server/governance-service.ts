@@ -16,6 +16,11 @@ const drepRow = z.object({
   amount: z.string().regex(/^\d+$/).nullable(),
 });
 
+const poolRow = z.object({ pool_status: z.string().nullable() });
+const committeeRow = z.object({
+  members: z.array(z.object({ status: z.string(), cc_hot_id: z.string().nullable() })),
+});
+
 /** Null when Koios does not answer: the epoch is a detail that no page depends on. */
 export async function getCurrentEpoch(): Promise<number | null> {
   try {
@@ -51,4 +56,23 @@ export async function getGovernanceStatus(request: GovernanceStatusRequest): Pro
     isDrepActive: isDrepRegistered && drep.active,
     drepVotingPower: drep?.amount ?? '0',
   };
+}
+
+export async function isRegisteredPool(poolId: string): Promise<boolean> {
+  const [pool] = await queryKoios({
+    network: 'mainnet',
+    endpoint: 'pool_info',
+    row: poolRow,
+    body: { _pool_bech32_ids: [poolId] },
+  });
+  return pool?.pool_status === 'registered';
+}
+
+/** Tells whether a sitting member of the Constitutional Committee votes with this hot id. */
+export async function isAuthorizedCommitteeHotId(hotId: string): Promise<boolean> {
+  const [committee] = await queryKoios({ network: 'mainnet', endpoint: 'committee_info', row: committeeRow });
+  return (
+    committee?.members.some(({ status, cc_hot_id }) => status === 'authorized' && cc_hot_id === hotId) ??
+    false
+  );
 }

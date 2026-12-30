@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { useProfile } from '@/features/profile/components/profile-provider';
 import { useWallet } from '@/features/wallet/components/wallet-provider';
 
 import { toggleReaction } from '../lib/comments';
@@ -18,13 +19,14 @@ interface CommentsSectionProps {
 }
 
 export function CommentsSection({ opinion, amendmentCount, references }: CommentsSectionProps) {
-  const { profile, openWalletDialog } = useWallet();
+  const { openWalletDialog } = useWallet();
+  const { viewer } = useProfile();
   const { changedComments, saveComments } = useOpinionSession();
   const comments = changedComments[opinion.id] ?? opinion.comments;
 
   const addComment = (text: string, parentId: string | null) => {
-    if (!profile) return;
-    const { id, ...author } = profile;
+    if (!viewer) return;
+    const { id, ...author } = viewer;
     const comment: Comment = {
       id: crypto.randomUUID(),
       author,
@@ -38,13 +40,13 @@ export function CommentsSection({ opinion, amendmentCount, references }: Comment
   };
 
   const handleReaction = (commentId: string, reaction: Reaction) => {
-    if (profile) saveComments(opinion.id, toggleReaction(comments, commentId, reaction, profile.id));
+    if (viewer) saveComments(opinion.id, toggleReaction(comments, commentId, reaction, viewer.id));
   };
 
   return (
     <Card>
       <h2 className="mb-5 text-xl font-bold">Comments ({comments.length})</h2>
-      {profile ? (
+      {viewer ? (
         <CommentEditor
           label="Write a comment"
           references={references}
@@ -68,11 +70,12 @@ export function CommentsSection({ opinion, amendmentCount, references }: Comment
               key={comment.id}
               comment={comment}
               comments={comments}
-              viewerId={profile?.id ?? null}
+              viewerId={viewer?.id ?? null}
               references={references}
               amendmentCount={amendmentCount}
               onReply={addComment}
               onReact={handleReaction}
+              onConnect={openWalletDialog}
             />
           ))}
       </div>

@@ -2,13 +2,13 @@
 
 import { createContext, type ReactNode, useContext, useMemo, useState } from 'react';
 
-import type { WalletProfile } from '@/features/wallet/types';
+import type { Viewer } from '@/features/profile/types';
 
 import { createLocalOpinionId } from '../lib/local-opinion-id';
 import type { Comment, Opinion, OpinionContent } from '../types';
 
 export interface OwnOpinion extends Opinion {
-  /** The wallet profile that wrote it. */
+  /** The viewer who wrote it. */
   ownerId: string;
 }
 
@@ -17,7 +17,7 @@ const EMPTY_DRAFT: OpinionContent = { intent: '', events: [], amendments: [] };
 interface OpinionSession {
   /** Newest first. */
   ownOpinions: OwnOpinion[];
-  publish: (content: OpinionContent, author: WalletProfile) => void;
+  publish: (communityId: string, content: OpinionContent, author: Viewer) => void;
   draft: OpinionContent;
   saveDraft: (draft: OpinionContent) => void;
   /** Comments of opinions that the visitor has reacted to, by opinion id. */
@@ -45,11 +45,12 @@ export function OpinionSessionProvider({ children }: { children: ReactNode }) {
   const session = useMemo<OpinionSession>(
     () => ({
       ownOpinions,
-      publish: (content, { id: ownerId, ...author }) => {
+      publish: (communityId, content, { id: ownerId, ...author }) => {
         const now = new Date().toISOString();
         const opinion: OwnOpinion = {
           ...content,
           id: createLocalOpinionId(),
+          communityId,
           ownerId,
           author,
           status: 'Live',

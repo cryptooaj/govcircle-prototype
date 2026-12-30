@@ -1,11 +1,11 @@
 import { Notice } from '@/components/ui/notice';
 
-/** Sample opinions carry real community names, so say plainly that the words are not theirs. */
+/** Says plainly that nobody holds these opinions. */
 export function SampleNotice() {
   return (
     <Notice tone="neutral">
-      <strong>Sample content.</strong> The opinions, comments, votes and events here were written for this
-      prototype. They are not statements by the people shown.
+      <strong>Sample content.</strong> The people, opinions, comments, votes and events here are made up for
+      this prototype. The photos are placeholders.
     </Notice>
   );
 }

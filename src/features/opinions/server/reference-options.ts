@@ -6,10 +6,10 @@ import { getPeople } from '@/features/people/server/people-repository';
 import type { ReferenceOptions } from '../types';
 
 /** What comments can point to, reduced to what the browser needs. */
-export async function getReferenceOptions(): Promise<ReferenceOptions> {
-  const [people, versions] = await Promise.all([getPeople(), getVersionSummaries()]);
+export async function getReferenceOptions(communityId: string): Promise<ReferenceOptions> {
+  const [people, versions] = await Promise.all([getPeople(), getVersionSummaries(communityId)]);
   return {
     people: people.map(({ username, handle }) => ({ username, handle })),
-    versions: versions.map(({ version, label }) => ({ version, label })),
+    versions: versions.map(({ version, label }) => ({ communityId, version, label })),
   };
 }

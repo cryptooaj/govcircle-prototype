@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { Avatar } from '@/components/ui/avatar';
+import { communityRoutes } from '@/config/routes';
 import { RoleBadges } from '@/features/people/components/role-badges';
 import { formatDate } from '@/lib/dates';
 
@@ -19,7 +20,10 @@ export function OpinionCard({ opinion }: { opinion: OpinionSummary }) {
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-bold">
             {/* The stretched link makes the whole card one target. */}
-            <Link href={`/opinions/${opinion.id}`} className="after:absolute after:inset-0 after:rounded-xl">
+            <Link
+              href={communityRoutes(opinion.communityId).opinion(opinion.id)}
+              className="after:absolute after:inset-0 after:rounded-xl"
+            >
               {author.username}
             </Link>
           </h3>
