@@ -21,10 +21,18 @@ reconnect, demo account.
 The whole frontend runs on Next.js 16 with the App Router. Real addresses for every page, server components,
 one data layer, enforced import rules, a strict Content-Security-Policy, validated input, unit and browser tests.
 
+### 2a. Constitutions, views and profile: `done`
+
+- The home page lists constitutions of countries and blockchains. Cardano is the first that is open.
+- A general and a professional view on every page.
+- A profile that joins several accounts into one person. Accounts are proven with a wallet signature, SPO and CC
+  roles with an offline signature.
+
 ### 3. A real wallet: `waiting`
 
 The owner connects a real wallet on the preview deployment, on desktop and in a wallet app's browser on a
-phone. Tests use a simulated wallet, so this is the one thing they cannot show.
+phone. Also add a second account in the profile, and prove a role with `cardano-signer`. Tests use a simulated
+wallet, so this is the one thing they cannot show.
 
 ### 4. Backend: `waiting`
 
@@ -33,20 +41,26 @@ The backend is written in Java. Waiting for access to its repository. Then:
 - read its API and compare its vocabulary with the `types.ts` files;
 - replace the sample data inside the repositories, see "Data, and where the backend connects";
 - sign in with a wallet signature (CIP-8 `signData`) that the backend verifies;
-- save opinions, comments and reactions there.
+- save opinions, comments and reactions there;
+- save profiles there: picture, linked accounts and proven roles.
 
-### 5. Real people in sample content: `needs decision`
+### 5. Photos in sample content: `open`
 
-Opinions are attributed to real community members, with their photos. Fictional people, or written permission
-from each person? Recommended: fictional people, before the site is announced.
+The names, handles and ids are made up now. The photos are still those of real community members. The owner wants to
+replace them later. This has to happen before the site is announced.
+
+### 5a. Google sign-in: `needs decision`
+
+The profile shows it as not available yet. Should it run in Next.js on Vercel or in the Java backend? It also needs a
+Google OAuth client from the owner. Recommended: the backend, because that is where profiles will be saved.
 
 ### 6. Production launch: `needs decision`
 
 - Merge to `main`. This replaces the public site at https://govcircle.vercel.app.
-- Domain: `govcircle.space`. Its certificate is broken because the DNS at ParsPack sends visitors through a CDN
-  proxy to GitHub Pages. Fix: add the domain to the Vercel project, point the DNS records to the values that
-  Vercel shows, and turn the CDN proxy off for them. Vercel then issues the certificate.
-- Vercel Firewall: a rate limit on `/api/governance-status`.
+- Domain: `govcircle.space`. Its certificate expired on 18 August 2026. Why it was not renewed is not known.
+  Fix: add the domain to the Vercel project, point the web records to the values that Vercel shows, and turn the CDN
+  proxy off for them. Vercel then issues the certificate. Leave the nameservers and the mail records (MX, TXT) alone.
+- Vercel Firewall: a rate limit on `/api/governance-status` and `/api/ownership-proofs`.
 - Run `npm run check` and `npm run test:e2e` before the merge, and turn on GitHub's security updates for packages.
 
 ### 7. Real governance data: `open`
@@ -72,6 +86,10 @@ Circle, Proposals, Actors, Treasury, Analytics. Pick the first one.
 - Structure, naming and clean code matter. Security comes first in every change.
 - The backend is in Java and comes later. The frontend is the focus until there is access to it.
 - Tests run only for the pages that changed. Small changes do not run the whole suite. See `CLAUDE.md`.
+- Sample people have made-up names. The placeholder photos stay for now and are replaced later.
+- GovCircle is for many constitutions, of countries and of blockchains. Cardano is one of them.
+- There is a general and a professional view. The general view stays simple on every page.
+- Work is tracked as tasks on GitHub, and a separate agent, `govcircle-task-manager`, keeps them.
 - The domain is `govcircle.space`. The owner fixes it later.
 
 ## Log
@@ -82,3 +100,7 @@ Circle, Proposals, Actors, Treasury, Analytics. Pick the first one.
 - Removed two joke test strings from the constitution text of versions 2 and 2.3.
 - Moved to Next.js. The sample texts and the computed changes between versions are the same as before.
   Event times are now real dates in UTC, and links in events must be web addresses.
+- Like, dislike and reply did nothing without a wallet and did not say why. They now ask for one. The contents of the
+  constitution stay in reach on a phone.
+- Added the list of constitutions, the two views and the profile. The page `/wallet` became `/profile`, and Cardano's
+  pages moved below `/cardano`.

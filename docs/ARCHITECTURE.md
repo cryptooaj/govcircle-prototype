@@ -9,12 +9,15 @@ frontend. The backend is a separate Java service that is not connected yet.
 src/
   app/          Routes only: a page fetches data and puts components together
   features/     One folder per part of the product
+    communities/    the countries and blockchains that have a constitution
     constitution/   versions, text, contents, votes
     amendments/     what changes: comparing, showing and proposing
     opinions/       opinions, events, comments
-    wallet/         CIP-30 connection, account, profile
+    profile/        one person: name, picture, proven accounts and roles
+    wallet/         CIP-30 connection and account
     governance/     what the chain says: epoch, delegation, DRep status
     people/         people and their governance roles
+    view-mode/      the general and the professional view
   components/   ui/ holds shared building blocks, layout/ the header, menu and footer
   lib/          Code without interface: Cardano encoding, dates, links, security
   config/       Settings such as the navigation
@@ -23,7 +26,8 @@ e2e/            Browser tests
 ```
 
 Imports go one way: `app` → `features` → `components`, `lib`, `config`. Features may use each other in
-this order only: `opinions` → `wallet`, `amendments` → `constitution`, `governance` → `people`.
+this order only: `opinions` → `profile` → `wallet`, `amendments` → `constitution`, `governance`, `communities` →
+`people` → `view-mode`.
 ESLint (`import/no-restricted-paths`) rejects anything else.
 
 Inside a feature:
@@ -36,10 +40,27 @@ Inside a feature:
 | `server/`     | Data access. Starts with `import 'server-only'`, so it cannot reach the browser |
 | `types.ts`    | The feature's vocabulary                                                        |
 
+## Addresses
+
+Everything that belongs to one constitution lies below its community: `/cardano`, `/cardano/constitution/2.3`,
+`/cardano/changes`, `/cardano/opinions`. `/` lists the communities and `/profile` is the visitor. Addresses are
+built in `config/routes.ts` only. To open another community, add its constitution versions and set it to open in
+`features/communities/server/listed-communities.ts`.
+
+## Two views
+
+Visitors choose how much they see, and a cookie remembers it. **General** is the default: plain words and dates.
+**Professional** adds addresses, transactions, hashes, ids and epochs, in full and ready to copy. Every page serves
+both: wrap what only one view needs in `<ShownIn mode="professional">`. Nothing a visitor needs in order to act may
+be missing from the general view.
+
 ## Data, and where the backend connects
+
+There is no database and no backend call yet.
 
 Pages never read data themselves. They call the repositories:
 
+- `features/communities/server/community-repository.ts`
 - `features/constitution/server/constitution-repository.ts`
 - `features/opinions/server/opinion-repository.ts`
 - `features/people/server/people-repository.ts`
@@ -53,7 +74,10 @@ What a visitor writes is kept in `features/opinions/components/opinion-session-p
 tab closes. Requests to the API will replace it.
 
 Chain data comes from Koios through `features/governance/server/`. The browser reaches it only through
-`POST /api/governance-status`.
+`POST /api/governance-status` and `POST /api/ownership-proofs`.
+
+Linked accounts, proven roles and the picture live in `features/profile/components/profile-provider.tsx` until the tab
+is reloaded. The display name is in the browser's local storage.
 
 ## Conventions
 
@@ -83,16 +107,17 @@ Every change follows these rules.
 4. **No raw HTML.** `dangerouslySetInnerHTML` is used once, for the theme script, which holds no data.
 5. **Secrets stay on the server** in environment variables. Nothing secret starts with `NEXT_PUBLIC_`, and
    nothing secret is committed.
-6. **The wallet is read only.** GovCircle asks for no signature today. It never asks for a recovery phrase. When
-   signing comes, the server verifies the signature and the visitor sees what they sign.
+6. **Signatures prove ownership and nothing else.** GovCircle signs no transactions. It never asks for a recovery
+   phrase or a secret key. The text to sign is built in `features/profile/lib/ownership-message.ts`, names the profile
+   it is for and expires. The server builds it again, checks the signature, the key and the chain, and stores nothing.
 7. **An address is not a login.** The connected address comes from the browser and can be faked. The backend must
-   not trust it without a verified signature (CIP-8).
+   not trust it without a verified signature (CIP-8), and must verify again what this frontend has verified.
 8. **Roles come from the chain**, never from the visitor.
 9. **Errors say what to do, not what failed inside.** Causes are logged on the server only.
 10. **Addresses are personal data.** They travel in request bodies, not in URLs, and are neither logged nor cached.
 11. **Only Eternl may frame the site**, and wallet messages are accepted from Eternl's own origin only.
 
-Not covered yet: a rate limit on `/api/governance-status`. It belongs in the Vercel Firewall, not in the code,
+Not covered yet: a rate limit on the two endpoints under `/api`. It belongs in the Vercel Firewall, not in the code,
 because functions share no memory. See phase 6 of the plan.
 
 ## Checks

@@ -20,7 +20,8 @@ them in Persian, in plain words. Code, comments, commits and interface text are 
 5. Check it: run the tests for what changed, as "Tests" in `CLAUDE.md` says, then open the changed pages in a browser at
    390px and 1440px, in light and dark, and look at them.
 6. Set the phase's status in the plan, add a line to its log, and commit on the working branch.
-7. Report what changed, what you checked, and what the next phase is. Then stop.
+7. Report what changed, what you checked, and what the next phase is, with the commit, so that
+   `govcircle-task-manager` can update the tasks. Then stop.
 
 ## When you are stuck
 

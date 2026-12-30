@@ -1,6 +1,7 @@
 # GovCircle
 
-Read every version of the Cardano Constitution, compare them, and argue for what should change.
+One place for constitutions, of blockchains and of countries. Read every version of the Cardano Constitution, compare
+them, and argue for what should change.
 This is a prototype: opinions, votes and events are sample content, and nothing is saved on a server.
 
 Built with Next.js, React, TypeScript and Tailwind CSS. Hosted on Vercel.

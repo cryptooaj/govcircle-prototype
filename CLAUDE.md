@@ -17,10 +17,10 @@ Run only the tests for what changed. Never run the whole suite for a small chang
 
 Browser tests by area, after `npm run build`:
 
-- wallet: `npx playwright test e2e/wallet.spec.ts`
+- profile and wallet: `npx playwright test e2e/profile.spec.ts`
 - opinions and comments: `npx playwright test e2e/opinions.spec.ts`
-- constitution, changes, menu: `npx playwright test e2e/navigation.spec.ts`
-- security headers and the lookup endpoint: `npx playwright test e2e/security.spec.ts`
-- the look of one page: `npx playwright test e2e/pages.spec.ts -g "/wallet fits"`
+- constitutions, changes, views, menu: `npx playwright test e2e/navigation.spec.ts`
+- security headers and the endpoints: `npx playwright test e2e/security.spec.ts`
+- the look of one page: `npx playwright test e2e/pages.spec.ts -g "/profile fits"`
 
 Say in the report which tests ran and which did not.
