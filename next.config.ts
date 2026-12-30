@@ -13,7 +13,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Next.js would otherwise write instructions for coding agents into the repository.
   agentRules: false,
+  experimental: { agentUpgrade: false },
   poweredByHeader: false,
   reactStrictMode: true,
   typedRoutes: true,

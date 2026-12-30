@@ -47,7 +47,7 @@ from each person? Recommended: fictional people, before the site is announced.
   proxy to GitHub Pages. Fix: add the domain to the Vercel project, point the DNS records to the values that
   Vercel shows, and turn the CDN proxy off for them. Vercel then issues the certificate.
 - Vercel Firewall: a rate limit on `/api/governance-status`.
-- Run `npm run check` and `npm run test:e2e` on every push.
+- Run `npm run check` and `npm run test:e2e` on every push, and turn on GitHub's security updates for packages.
 
 ### 7. Real governance data: `open`
 
