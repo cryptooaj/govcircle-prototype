@@ -1,0 +1,7 @@
+.next
+.claude/skills/connect-wallet
+.claude/skills/governance-guide
+package-lock.json
+next-env.d.ts
+playwright-report
+test-results

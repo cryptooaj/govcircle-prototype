@@ -1,0 +1,133 @@
+import { addressFromHex, type CardanoNetwork, drepIdFromPublicKey } from '@/lib/cardano/addresses';
+import { decodeValue } from '@/lib/cardano/wallet-value';
+
+import type { InstalledWallet, WalletAccount } from '../types';
+
+/** The parts of the CIP-30 / CIP-95 API that GovCircle calls. Nothing here can sign or spend. */
+interface WalletApi {
+  getNetworkId(): Promise<number>;
+  getBalance(): Promise<string>;
+  getChangeAddress(): Promise<string>;
+  getRewardAddresses(): Promise<string[]>;
+  getExtensions?(): Promise<{ cip: number }[]>;
+  cip95?: { getPubDRepKey(): Promise<string> };
+}
+
+interface InjectedWallet {
+  name: string;
+  icon?: string;
+  isEnabled(): Promise<boolean>;
+  enable(options?: { extensions: { cip: number }[] }): Promise<WalletApi>;
+}
+
+declare global {
+  interface Window {
+    cardano?: Record<string, InjectedWallet | undefined>;
+  }
+}
+
+/** Eternl injects its name in lower case. */
+const displayName = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
+
+/** An icon is shown only when it carries its own data, so a wallet cannot make the page load an address. */
+const safeIcon = (icon?: string) => (icon?.startsWith('data:image/') ? icon : undefined);
+
+/** Lists what is really injected. Some wallets register the same provider under two keys. */
+export function listInstalledWallets(): InstalledWallet[] {
+  const seen = new Set<string>();
+  return Object.entries(window.cardano ?? {})
+    .flatMap(([id, wallet]) => {
+      if (typeof wallet?.enable !== 'function' || !wallet.name || seen.has(wallet.name)) return [];
+      seen.add(wallet.name);
+      return [{ id, name: displayName(wallet.name), icon: safeIcon(wallet.icon) }];
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export class WalletError extends Error {}
+
+/** CIP-30 errors are `{ code, info }` objects without a `message`. */
+function toWalletError(error: unknown, walletName: string): WalletError {
+  if (error instanceof WalletError) return error;
+  const { code, info, message } = (error ?? {}) as { code?: number; info?: string; message?: string };
+  const detail = info || message || (typeof error === 'string' ? error : '');
+  if (code === -3 || /declin|reject|refus|cancel|denied/i.test(detail)) {
+    return new WalletError(
+      `${walletName} did not approve the connection. Try again and choose Allow in the wallet.`,
+    );
+  }
+  if (/account|wallet.*(set|found|exist)/i.test(detail)) {
+    return new WalletError(
+      `${walletName} has no account ready. Open it, unlock or select an account, then try again.`,
+    );
+  }
+  return new WalletError(
+    `${walletName} could not connect${detail ? `: ${detail}` : ''}. Check that it is unlocked, then try again.`,
+  );
+}
+
+const isAccountChange = (error: unknown) => (error as { code?: number } | null)?.code === -4;
+
+async function readAccount(walletId: string, wallet: InjectedWallet): Promise<WalletAccount> {
+  const api = await wallet.enable({ extensions: [{ cip: 95 }] });
+  const [networkId, balance, changeAddress, rewardAddresses] = await Promise.all([
+    api.getNetworkId(),
+    api.getBalance(),
+    api.getChangeAddress(),
+    api.getRewardAddresses(),
+  ]);
+  const network: CardanoNetwork = networkId === 1 ? 'mainnet' : 'preprod';
+  if (!rewardAddresses[0]) {
+    throw new WalletError(
+      `${displayName(wallet.name)} returned no stake address, which GovCircle needs to identify you.`,
+    );
+  }
+
+  let drepId: string | null = null;
+  try {
+    // A wallet may ignore an unsupported extension, so ask what was enabled.
+    const extensions = (await api.getExtensions?.()) ?? [];
+    if (api.cip95 && extensions.some((extension) => extension.cip === 95)) {
+      drepId = drepIdFromPublicKey(await api.cip95.getPubDRepKey());
+    }
+  } catch (error) {
+    if (isAccountChange(error)) throw error;
+    console.warn('DRep key is not available from this wallet', error);
+  }
+
+  return {
+    walletId,
+    walletName: displayName(wallet.name),
+    walletIcon: safeIcon(wallet.icon),
+    network,
+    address: addressFromHex(changeAddress),
+    stakeAddress: addressFromHex(rewardAddresses[0]),
+    balance: decodeValue(balance),
+    drepId,
+  };
+}
+
+export async function connectWallet(walletId: string): Promise<WalletAccount> {
+  const wallet = window.cardano?.[walletId];
+  if (!wallet) throw new WalletError('This wallet is no longer available. Reload the page and try again.');
+  try {
+    try {
+      return await readAccount(walletId, wallet);
+    } catch (error) {
+      // The user switched account mid-read: enable() again returns the new one without a prompt.
+      if (isAccountChange(error)) return await readAccount(walletId, wallet);
+      throw error;
+    }
+  } catch (error) {
+    throw toWalletError(error, displayName(wallet.name));
+  }
+}
+
+/** True when the user already allowed this site, so connecting shows no prompt. */
+export async function isAlreadyAllowed(walletId: string): Promise<boolean> {
+  try {
+    return (await window.cardano?.[walletId]?.isEnabled()) ?? false;
+  } catch {
+    return false;
+  }
+}

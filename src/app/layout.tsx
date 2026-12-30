@@ -1,0 +1,45 @@
+import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
+import type { ReactNode } from 'react';
+
+import { SiteFooter } from '@/components/layout/site-footer';
+import { SiteHeader } from '@/components/layout/site-header';
+import { ThemeScript } from '@/components/layout/theme-script';
+import { OpinionSessionProvider } from '@/features/opinions/components/opinion-session-provider';
+import { WalletButton } from '@/features/wallet/components/wallet-button';
+import { WalletProvider } from '@/features/wallet/components/wallet-provider';
+
+import './globals.css';
+
+export const metadata: Metadata = {
+  title: { default: 'GovCircle', template: '%s | GovCircle' },
+  description:
+    'Read every version of the Cardano Constitution, see what changed, and discuss amendments with the community.',
+};
+
+export const viewport: Viewport = { themeColor: '#0047b3' };
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Reading the nonce also makes every page render per request, which a strict policy needs. See src/proxy.ts.
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
+
+  return (
+    // The theme script changes the class before React starts.
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        <ThemeScript nonce={nonce} />
+      </head>
+      <body className="flex min-h-dvh flex-col font-sans antialiased selection:bg-primary/25">
+        <WalletProvider>
+          <OpinionSessionProvider>
+            <SiteHeader>
+              <WalletButton />
+            </SiteHeader>
+            <main className="flex-1">{children}</main>
+            <SiteFooter />
+          </OpinionSessionProvider>
+        </WalletProvider>
+      </body>
+    </html>
+  );
+}

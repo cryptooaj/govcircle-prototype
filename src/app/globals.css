@@ -1,0 +1,155 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/ubuntu-sans/index.css';
+@import '@fontsource-variable/source-serif-4/index.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Colours come from the GovCircle logo: cobalt leads, red is kept for the wordmark and small signals. */
+:root {
+  --primary: #0047b3;
+  --on-primary: #ffffff;
+  --secondary: #2563d4;
+  --accent: #d92b2f;
+  --background: #f3f6fb;
+  --surface: #ffffff;
+  --surface-muted: #edf2fb;
+  --foreground: #0d1730;
+  --muted: #4a5875;
+  --border: #d3dceb;
+  --hover: #0d17300d;
+
+  --success: #17713f;
+  --warning: #855200;
+  --error: #b3261e;
+  --info: #0a6596;
+
+  --role-spo: #96238c;
+  --role-cc: #0b6a5f;
+  --role-drep: #5b3fd1;
+
+  --vote-yes: #1f63d8;
+  --vote-no: #e5660b;
+  --vote-abstain: #97a5bf;
+  color-scheme: light;
+}
+
+.dark {
+  --primary: #82adff;
+  --on-primary: #081330;
+  --secondary: #a9c6ff;
+  --accent: #ff7072;
+  --background: #0a1022;
+  --surface: #121b33;
+  --surface-muted: #1b2645;
+  --foreground: #eef2fb;
+  --muted: #a7b4d0;
+  --border: #2c3a5e;
+  --hover: #ffffff12;
+
+  --success: #55d38f;
+  --warning: #f2c14e;
+  --error: #ff938a;
+  --info: #72c8f4;
+
+  --role-spo: #f19bea;
+  --role-cc: #63d8cb;
+  --role-drep: #b9a9ff;
+
+  --vote-yes: #5c93ff;
+  --vote-no: #ff9142;
+  --vote-abstain: #6b7a99;
+  color-scheme: dark;
+}
+
+@theme inline {
+  /* The logo's cobalt. The same in both themes. */
+  --color-brand: #0047b3;
+  --color-brand-soft: #3a7be8;
+
+  --font-sans: 'Ubuntu Sans Variable', system-ui, sans-serif;
+  --font-serif: 'Source Serif 4 Variable', Georgia, serif;
+
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-hover: var(--hover);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-info: var(--info);
+  --color-role-spo: var(--role-spo);
+  --color-role-cc: var(--role-cc);
+  --color-role-drep: var(--role-drep);
+  --color-vote-yes: var(--vote-yes);
+  --color-vote-no: var(--vote-no);
+  --color-vote-abstain: var(--vote-abstain);
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    scrollbar-color: var(--border) transparent;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+@utility field {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--foreground);
+  padding: 0.5rem 0.75rem;
+  /* 16px stops iOS from zooming into the field. */
+  font-size: 1rem;
+  &::placeholder {
+    color: var(--muted);
+  }
+  &:focus {
+    border-color: var(--primary);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

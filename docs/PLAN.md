@@ -1,65 +1,83 @@
 # GovCircle plan
 
 Work through this one phase at a time with `/govcircle-next` or the `govcircle-builder` agent.
-A phase is `done`, `next`, `open` or `needs decision`. A `needs decision` phase starts with a
-conversation with the owner, and the answer goes under "Decisions".
+A phase is `done`, `next`, `open`, `waiting` or `needs decision`. A `needs decision` phase starts with a
+conversation with the owner, and the answer goes under "Decisions". A `waiting` phase needs something from
+the owner first.
+
+[ARCHITECTURE.md](ARCHITECTURE.md) holds the structure, the naming and the security rules. They apply to
+every phase.
 
 ## Phases
 
-### 1. Build that runs anywhere: `done`
-Tailwind compiled at build time instead of the CDN, self-hosted fonts, types that check, tests,
-no secrets in the bundle, `vercel.json` with the Koios rewrites and headers.
+### 1. Visual identity, pages and wallet: `done`
 
-### 2. Visual identity: `done`
-Cobalt from the logo leads and red stays with the wordmark. Tokens for light and dark in `index.css`,
-Ubuntu Sans for the interface, Source Serif 4 for the constitution text. Contrast of 4.5:1 or better.
+Cobalt from the logo leads and red stays with the wordmark. Light and dark, usable at 390px, contrast of
+4.5:1 or better. Wallet connection by CIP-30 and CIP-95, read only: discovery, refusal, account switch,
+reconnect, demo account.
 
-### 3. Navigation and pages: `done`
-New overview page, four working sections, usable at 390px, keyboard-friendly dialogs, sample content
-labelled as sample.
+### 2. Next.js: `done`
 
-### 4. Wallet connection: `done`
-Skill: `connect-wallet`. CIP-30 and CIP-95, read only: discovery, refusal, account switch, reconnect,
-demo account. Remaining check: a real wallet on a phone and on desktop, by the owner (phase 5).
+The whole frontend runs on Next.js 16 with the App Router. Real addresses for every page, server components,
+one data layer, enforced import rules, a strict Content-Security-Policy, validated input, unit and browser tests.
 
-### 5. On Vercel: `next`
-Project `govcircle`, linked to this repository, live at https://govcircle.vercel.app. Left to do: the
-owner connects a real wallet there, on desktop and in a wallet app's browser on a phone.
-Vercel made the project's first deployment a production one, although a preview was requested, so the
-site is public before phase 6 is decided. Pushes to other branches now create previews. A push to `main`
-replaces the public site, and `main` still holds the old design.
+### 3. A real wallet: `waiting`
+
+The owner connects a real wallet on the preview deployment, on desktop and in a wallet app's browser on a
+phone. Tests use a simulated wallet, so this is the one thing they cannot show.
+
+### 4. Backend: `waiting`
+
+The backend is written in Java. Waiting for access to its repository. Then:
+
+- read its API and compare its vocabulary with the `types.ts` files;
+- replace the sample data inside the repositories, see "Data, and where the backend connects";
+- sign in with a wallet signature (CIP-8 `signData`) that the backend verifies;
+- save opinions, comments and reactions there.
+
+### 5. Real people in sample content: `needs decision`
+
+Opinions are attributed to real community members, with their photos. Fictional people, or written permission
+from each person? Recommended: fictional people, before the site is announced.
 
 ### 6. Production launch: `needs decision`
-- Domain: which one, and who controls its DNS?
-- Opinions attributed to real community members, with their photos: fictional people, or written
-  permission from each person? Recommended: fictional people before the site is public.
-- Keep the current address public until then, or close it?
-- Merge to `main`, which replaces the public site.
 
-### 7. Governance actions from the wallet: `needs decision`
+- Merge to `main`. This replaces the public site at https://govcircle.vercel.app.
+- Domain: `govcircle.space`. Its certificate is broken because the DNS at ParsPack sends visitors through a CDN
+  proxy to GitHub Pages. Fix: add the domain to the Vercel project, point the DNS records to the values that
+  Vercel shows, and turn the CDN proxy off for them. Vercel then issues the certificate.
+- Vercel Firewall: a rate limit on `/api/governance-status`.
+- Run `npm run check` and `npm run test:e2e` on every push.
+
+### 7. Real governance data: `open`
+
+Skill: `governance-guide`. The vote percentages, the submission transaction (the same hash on every version) and
+"592-now" are placeholders, and the constitution text is not checked against the ratified documents. Once the
+backend is known, decide whether this data comes from it.
+
+### 8. Governance actions from the wallet: `needs decision`
+
 Skills: `governance-guide`, `connect-wallet`, and MeshJS `mesh-wallet` and `mesh-transaction`.
 Delegate to a DRep, register as a DRep, vote. Preprod first. Every transaction shows what it does and
 costs before the wallet opens.
 
-### 8. Accounts and saved content: `needs decision`
-Opinions, comments and reactions live in memory and vanish on reload. Needs a database and sign-in
-with a wallet signature (CIP-8 `signData`) verified on the server.
+### 9. Planned areas: `needs decision`
 
-### 9. Real governance data: `open`
-Skill: `governance-guide`. Replace in `data/versionHistory.ts`: vote percentages, the submission
-transaction (the same hash on every version), "592-now", and check the constitution text itself
-against the ratified documents. Phase 8 decides where this data is stored.
-
-### 10. Planned areas: `needs decision`
 Circle, Proposals, Actors, Treasury, Analytics. Pick the first one.
 
 ## Decisions
 
-None yet.
+- The frontend is entirely Next.js, on the latest stable version, and is hosted on Vercel. GitHub Pages is no
+  longer used.
+- Structure, naming and clean code matter. Security comes first in every change.
+- The backend is in Java and comes later. The frontend is the focus until there is access to it.
+- The domain is `govcircle.space`. The owner fixes it later.
 
 ## Log
 
-- Phases 1 to 4 built. Checked with `npm run check`, and in Chromium at 390, 820 and 1440px in light and
-  dark with a simulated wallet and simulated Koios answers. Not yet checked with a real wallet.
+- Redesign and wallet connection built and deployed. Vercel made the project's first deployment a production
+  one, although a preview was requested, so the redesign is public at https://govcircle.vercel.app. `main` still
+  holds the old design. Pushes to other branches create previews.
 - Removed two joke test strings from the constitution text of versions 2 and 2.3.
-- Deployed to Vercel. Pages, live epoch and Koios lookups checked on the public address.
+- Moved to Next.js. The sample texts and the computed changes between versions are the same as before.
+  Event times are now real dates in UTC, and links in events must be web addresses.

@@ -3,18 +3,17 @@
 Read every version of the Cardano Constitution, compare them, and argue for what should change.
 This is a prototype: opinions, votes and events are sample content, and nothing is saved on a server.
 
+Built with Next.js, React, TypeScript and Tailwind CSS. Hosted on Vercel.
+
 ```bash
 npm install
-npm run dev      # local site
-npm run check    # types, tests and production build
+npm run dev        # http://localhost:3000
+npm run check      # formatting, lint, types, unit tests, production build
+npm run test:e2e   # browser tests, after a build
 ```
 
-## Where things are
+Needs Node.js 22 or newer. No environment variables are needed. The first time, browser tests also need
+`npx playwright install chromium`.
 
-- `docs/PLAN.md`: the phases, open decisions and log. `/govcircle-next` in Claude Code does the next one.
-- `index.css`: all colours and fonts, light and dark.
-- `lib/cardano/`: wallet connection (CIP-30, CIP-95), address and balance decoding, Koios lookups.
-- `contexts/UserContext.tsx`: who is connected. The wallet is read only: GovCircle never signs anything.
-- `vercel.json`: Koios sends no CORS headers, so `/koios/<network>/…` is rewritten to it.
-  `vite.config.ts` does the same for local work. A static host such as GitHub Pages has no such rewrite,
-  so delegation and the current epoch are not shown there.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): layers, naming, security rules, and where the backend connects.
+- [docs/PLAN.md](docs/PLAN.md): phases, decisions and log. `/govcircle-next` in Claude Code does the next one.
