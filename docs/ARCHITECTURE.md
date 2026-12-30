@@ -102,6 +102,8 @@ npm run check      # formatting, lint, types, unit tests, production build
 npm run test:e2e   # browser tests against that build
 ```
 
+These run everything. `CLAUDE.md` says which tests a change needs.
+
 A browser test fails on any error in the console, and a blocked script or style is one.
 
 `eslint` is on version 9 and TypeScript on 6 because the plugins of `eslint-config-next` do not support newer

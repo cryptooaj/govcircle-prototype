@@ -47,7 +47,7 @@ from each person? Recommended: fictional people, before the site is announced.
   proxy to GitHub Pages. Fix: add the domain to the Vercel project, point the DNS records to the values that
   Vercel shows, and turn the CDN proxy off for them. Vercel then issues the certificate.
 - Vercel Firewall: a rate limit on `/api/governance-status`.
-- Run `npm run check` and `npm run test:e2e` on every push, and turn on GitHub's security updates for packages.
+- Run `npm run check` and `npm run test:e2e` before the merge, and turn on GitHub's security updates for packages.
 
 ### 7. Real governance data: `open`
 
@@ -71,6 +71,7 @@ Circle, Proposals, Actors, Treasury, Analytics. Pick the first one.
   longer used.
 - Structure, naming and clean code matter. Security comes first in every change.
 - The backend is in Java and comes later. The frontend is the focus until there is access to it.
+- Tests run only for the pages that changed. Small changes do not run the whole suite. See `CLAUDE.md`.
 - The domain is `govcircle.space`. The owner fixes it later.
 
 ## Log

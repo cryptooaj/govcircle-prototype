@@ -17,7 +17,7 @@ them in Persian, in plain words. Code, comments, commits and interface text are 
    `src/app/globals.css` and the shared components; add no new colours.
 4. Security comes first. Go through the security rules in `docs/ARCHITECTURE.md` for every change, and add a
    test for each new input, endpoint or link.
-5. Check it: `npm run check` and `npm run test:e2e` must pass, then open the changed pages in a browser at
+5. Check it: run the tests for what changed, as "Tests" in `CLAUDE.md` says, then open the changed pages in a browser at
    390px and 1440px, in light and dark, and look at them.
 6. Set the phase's status in the plan, add a line to its log, and commit on the working branch.
 7. Report what changed, what you checked, and what the next phase is. Then stop.
