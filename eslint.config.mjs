@@ -24,37 +24,56 @@ const layerZones = [
       'profile',
       'governance',
       'voting',
+      'actors',
     ].map((name) => `${FEATURES}/${name}`),
   },
   {
     target: [`${FEATURES}/people`, `${FEATURES}/communities`],
-    from: ['constitution', 'amendments', 'opinions', 'wallet', 'profile', 'governance', 'voting'].map(
+    from: [
+      'constitution',
+      'amendments',
+      'opinions',
+      'wallet',
+      'profile',
+      'governance',
+      'voting',
+      'actors',
+    ].map((name) => `${FEATURES}/${name}`),
+  },
+  {
+    target: [`${FEATURES}/constitution`, `${FEATURES}/governance`],
+    from: ['amendments', 'opinions', 'wallet', 'profile', 'voting', 'actors'].map(
       (name) => `${FEATURES}/${name}`,
     ),
   },
   {
-    target: [`${FEATURES}/constitution`, `${FEATURES}/governance`],
-    from: ['amendments', 'opinions', 'wallet', 'profile', 'voting'].map((name) => `${FEATURES}/${name}`),
-  },
-  {
     target: `${FEATURES}/wallet`,
-    from: ['constitution', 'amendments', 'opinions', 'profile', 'voting'].map(
+    from: ['constitution', 'amendments', 'opinions', 'profile', 'voting', 'actors'].map(
       (name) => `${FEATURES}/${name}`,
     ),
   },
   {
     target: `${FEATURES}/profile`,
-    from: ['constitution', 'amendments', 'opinions', 'voting'].map((name) => `${FEATURES}/${name}`),
+    from: ['constitution', 'amendments', 'opinions', 'voting', 'actors'].map((name) => `${FEATURES}/${name}`),
   },
   {
     target: `${FEATURES}/amendments`,
-    from: ['opinions', 'wallet', 'profile', 'voting'].map((name) => `${FEATURES}/${name}`),
+    from: ['opinions', 'wallet', 'profile', 'voting', 'actors'].map((name) => `${FEATURES}/${name}`),
   },
   {
     target: `${FEATURES}/voting`,
+    from: ['constitution', 'amendments', 'opinions', 'profile', 'actors'].map(
+      (name) => `${FEATURES}/${name}`,
+    ),
+  },
+  {
+    target: `${FEATURES}/actors`,
     from: ['constitution', 'amendments', 'opinions', 'profile'].map((name) => `${FEATURES}/${name}`),
   },
-  { target: `${FEATURES}/opinions`, from: `${FEATURES}/voting` },
+  {
+    target: `${FEATURES}/opinions`,
+    from: ['voting', 'actors'].map((name) => `${FEATURES}/${name}`),
+  },
 ];
 
 export default defineConfig([

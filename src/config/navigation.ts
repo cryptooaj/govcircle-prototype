@@ -13,4 +13,4 @@ export const NAVIGATION: NavigationItem[] = [
 ];
 
 /** Areas of the product that have no page yet. */
-export const PLANNED_AREAS = ['Circle', 'Actors', 'Treasury', 'Analytics'];
+export const PLANNED_AREAS = ['Circle', 'Treasury', 'Analytics'];

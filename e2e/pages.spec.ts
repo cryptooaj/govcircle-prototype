@@ -1,7 +1,7 @@
 import { VIEW_MODE_COOKIE } from '@/features/view-mode/lib/view-mode-cookie';
 import { VIEW_MODES } from '@/features/view-mode/types';
 
-import { PROPOSAL_IDS } from './chain-stub';
+import { ACTOR_IDS, PROPOSAL_IDS } from './chain-stub';
 import { expect, test } from './fixtures';
 
 const PAGES = [
@@ -9,6 +9,12 @@ const PAGES = [
   ['/cardano', 'The Cardano Constitution belongs to you'],
   ['/cardano/proposals', 'Proposals'],
   [`/cardano/proposals/${PROPOSAL_IDS.poll}?network=preprod`, 'Lower the fee for small payments'],
+  ['/cardano/actors/dreps', 'Representatives'],
+  [`/cardano/actors/dreps/${ACTOR_IDS.anna}`, 'Anna Example'],
+  ['/cardano/actors/pools', 'Pool operators'],
+  [`/cardano/actors/pools/${ACTOR_IDS.lake}`, 'Blue Lake'],
+  ['/cardano/actors/committee', 'Constitutional Committee'],
+  [`/cardano/actors/committee/${ACTOR_IDS.member}`, /^cc_hot1/],
   ['/cardano/constitution', 'Constitution versions'],
   ['/cardano/constitution/2.3', 'Cardano Constitution'],
   ['/cardano/changes', 'Changes'],

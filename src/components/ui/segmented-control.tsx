@@ -2,6 +2,8 @@ import type { LucideIcon } from 'lucide-react';
 
 interface SegmentedControlProps<Value extends string> {
   label: string;
+  /** The label is still read aloud. */
+  isLabelHidden?: boolean;
   options: { value: Value; label: string; icon?: LucideIcon }[];
   value: Value;
   onChange: (value: Value) => void;
@@ -10,15 +12,18 @@ interface SegmentedControlProps<Value extends string> {
 /** A choice between a few options that are all visible. */
 export function SegmentedControl<Value extends string>({
   label,
+  isLabelHidden = false,
   options,
   value,
   onChange,
 }: SegmentedControlProps<Value>) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
-      <span className="w-24 text-sm font-semibold" aria-hidden="true">
-        {label}
-      </span>
+      {!isLabelHidden && (
+        <span className="w-24 text-sm font-semibold" aria-hidden="true">
+          {label}
+        </span>
+      )}
       <div className="flex rounded-lg border border-border bg-surface-muted p-1">
         {options.map((option) => (
           <button

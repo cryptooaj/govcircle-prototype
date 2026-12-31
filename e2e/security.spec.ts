@@ -38,6 +38,7 @@ for (const url of [
   '/api/governance-status',
   '/api/ownership-proofs',
   '/api/drep-votes',
+  '/api/vote-reasons',
   '/api/vote-transactions',
 ]) {
   test(`${url} refuses bad requests and other methods`, async ({ request }) => {

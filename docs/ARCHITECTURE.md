@@ -13,13 +13,14 @@ src/
     constitution/   versions, text, contents, votes
     amendments/     what changes: comparing, showing and proposing
     opinions/       opinions, events, comments
+    actors/         DReps, pools and the committee: lists, records, charts
     voting/         open proposals, results and casting a vote
     profile/        one person: name, picture, proven accounts and roles
     wallet/         CIP-30 connection and account
     governance/     what the chain says: epoch, delegation, DRep status
     people/         people and their governance roles
     view-mode/      the general and the professional view
-  components/   ui/ holds shared building blocks, layout/ the header, menu and footer
+  components/   ui/ holds shared building blocks, charts/ what charts share, layout/ the header, menu and footer
   lib/          Code without interface: Cardano encoding, dates, links, security
   config/       Settings such as the navigation
   proxy.ts      Runs before every page and sets the Content-Security-Policy
@@ -27,7 +28,7 @@ e2e/            Browser tests
 ```
 
 Imports go one way: `app` → `features` → `components`, `lib`, `config`. Features may use each other in
-this order only: `opinions` → `profile` → `wallet`, `voting` → `wallet`, `amendments` → `constitution`, `governance`, `communities` →
+this order only: `opinions` → `profile` → `wallet`, `actors` → `voting` → `wallet`, `amendments` → `constitution`, `governance`, `communities` →
 `people` → `view-mode`.
 ESLint (`import/no-restricted-paths`) rejects anything else.
 
@@ -44,7 +45,8 @@ Inside a feature:
 ## Addresses
 
 Everything that belongs to one constitution lies below its community: `/cardano`, `/cardano/constitution/2.3`,
-`/cardano/changes`, `/cardano/proposals`, `/cardano/opinions`. `?network=preprod` shows the proposals of the test
+`/cardano/changes`, `/cardano/proposals`, `/cardano/actors/dreps`, `/cardano/opinions`. The lists of actors are `dreps`,
+`pools` and `committee`, and what a visitor searches, filters and sorts by is in the address too. `?network=preprod` shows the proposals of the test
 network. `/` lists the communities and `/profile` is the visitor. Addresses are
 built in `config/routes.ts` only. To open another community, add its constitution versions and set it to open in
 `features/communities/server/listed-communities.ts`.
@@ -78,9 +80,30 @@ tab closes. Requests to the API will replace it.
 Chain data comes from Koios through `features/governance/server/`. Open proposals and results are live and cached for two
 minutes. The browser reaches the chain only through the endpoints under `/api`.
 
-The text of a proposal lies on IPFS. `features/voting/server/proposal-text.ts` reads it through one fixed gateway and shows
+The text of a proposal or of a reason for a vote lies on IPFS.
+`features/governance/server/anchored-document.ts` reads it through one fixed gateway and shows
 it only when its hash is the one on chain. Authors can also publish at a web address. The server never opens those,
 because a stranger chose them.
+
+## Actors
+
+Three lists, each with a page for every actor, all from mainnet. `features/actors/server/` reads every vote ever cast and
+works out who takes part. That is dozens of requests, so a finished list is kept for an hour and renewed in the
+background, and full pages of old votes are kept for a week.
+
+What the numbers mean, in `features/actors/lib/participation.ts`:
+
+- **Voted on**: closed proposals with a vote, divided by all that closed since the actor could vote. A group is only asked
+  about proposals that somebody in the group voted on. No share shows below ten proposals.
+- **Gave reasons**: votes with a published reason. A repeated vote replaces the one before.
+- **Order**: who votes most comes first, not who holds most. Equal actors change places every day.
+
+Names of committee members are in `server/committee-names.ts`, because the chain only knows their keys. Add new members
+there after an election. DReps who ask not to be listed are left out. Photos are not shown: loading one would tell a
+stranger's server who is looking.
+
+Charts are plain SVG. They follow the theme's tokens, work with a mouse, a finger and the keyboard, never rely on colour
+alone, and the same numbers are in a list on the page.
 
 ## Voting
 

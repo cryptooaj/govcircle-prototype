@@ -14,6 +14,7 @@ export function CommunityNavigation({ community }: { community: Pick<Community, 
   const items = [
     { label: 'Overview', href: routes.overview },
     { label: 'Proposals', href: routes.proposals() },
+    { label: 'Actors', href: routes.actors },
     { label: 'Constitution', href: routes.constitution },
     { label: 'Changes', href: routes.changes },
     { label: 'Opinions', href: routes.opinions },

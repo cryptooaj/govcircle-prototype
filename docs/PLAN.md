@@ -80,12 +80,17 @@ The owner votes once with a real wallet on preprod. After that and an explicit y
 ### 8a. Delegation: `next`
 
 Skills: `governance-guide`, `connect-wallet`. A list of DReps with their record, and delegating to one inside the site.
-Preprod first. Every transaction shows what it does and costs before the wallet opens. Then registering as a DRep, and
+The list and the records are done, see phase 9. What is missing is delegating. Preprod first. Every transaction shows what it does and costs before the wallet opens. Then registering as a DRep, and
 a published reason with a vote (CIP-100), which needs a place to host the text.
 
-### 9. Planned areas: `needs decision`
+### 9. Actors: `done`
 
-Circle, Actors, Treasury, Analytics. Pick the first one.
+Lists of DReps, pool operators and the committee, with a record of each: votes, reasons, timing and voting power, and
+charts to explore them. Left out because they need the backend: badges, discussions and following someone.
+
+### 10. Planned areas: `needs decision`
+
+Circle, Treasury, Analytics. Pick the next one.
 
 ## Backlog
 
@@ -99,7 +104,7 @@ The owner accepted all of these. Voting came first.
 | 4   | A plain summary of each clause and change, with a link to the original     | open                    |
 | 5   | Live proposals with deadline and results                                   | done                    |
 | 6   | Reasons of DReps and the committee side by side                            | open                    |
-| 7   | Record of each DRep                                                        | next, with phase 8a     |
+| 7   | Record of each DRep                                                        | done                    |
 | 8   | Find a DRep who thinks like you, with a few questions                      | open                    |
 | 9   | Notifications                                                              | needs the backend       |
 | 10  | Voting and delegation inside the site                                      | voting done, 8a is next |
@@ -135,3 +140,5 @@ The owner accepted all of these. Voting came first.
 - Added the list of constitutions, the two views and the profile. The page `/wallet` became `/profile`, and Cardano's
   pages moved below `/cardano`.
 - Added open proposals and voting on preprod. Votes on mainnet stay off until one real wallet has voted on preprod.
+- Added the actors. Koios calls every change of a pool a registration, so the start of a pool is worked out from who had
+  voting power when governance began. Before that, far too many pools seemed to vote regularly.
