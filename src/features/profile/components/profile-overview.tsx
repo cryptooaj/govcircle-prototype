@@ -1,6 +1,7 @@
 'use client';
 
 import { LogOut, RefreshCw } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { type ReactNode, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import { CopyableId } from '@/components/ui/copyable-id';
 import { Notice } from '@/components/ui/notice';
 import { PageHeader } from '@/components/ui/page-header';
 import { DelegationCard } from '@/features/delegation/components/delegation-card';
+import type { SignInProblem } from '@/features/sign-in/types';
 import { ShownIn } from '@/features/view-mode/components/shown-in';
 import { BalanceCard } from '@/features/wallet/components/balance-card';
 import { ConnectPrompt } from '@/features/wallet/components/connect-prompt';
@@ -20,22 +22,58 @@ import { IdentityCard } from './identity-card';
 import { useProfile } from './profile-provider';
 import { RolesCard } from './roles-card';
 
+const SIGN_IN_PROBLEMS: Record<SignInProblem, string> = {
+  cancelled: 'You did not sign in with Google. Nothing has changed.',
+  failed: 'The sign-in with Google did not work. Start it again from this page.',
+};
+
+interface ProfileOverviewProps {
+  signInProblem: SignInProblem | null;
+  children: ReactNode;
+}
+
 /** The visitor's person, accounts and roles. `children` follow once a wallet is connected. */
-export function ProfileOverview({ children }: { children: ReactNode }) {
-  const { account, isDemo, refresh, disconnect } = useWallet();
-  const { viewer } = useProfile();
+export function ProfileOverview({ signInProblem, children }: ProfileOverviewProps) {
+  const { account, isDemo, refresh } = useWallet();
+  const { viewer, google, isRemembered, signOut } = useProfile();
+  const router = useRouter();
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(signInProblem ? SIGN_IN_PROBLEMS[signInProblem] : '');
+
+  const handleSignOut = async () => {
+    setError('');
+    try {
+      await signOut();
+      // The ways to sign in come from the server, which has just forgotten this visitor.
+      router.refresh();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Signing out did not work. Try again.');
+    }
+  };
+
+  const signOutButton = (
+    <Button variant="secondary" onClick={handleSignOut} icon={<LogOut size={17} />}>
+      Sign out
+    </Button>
+  );
 
   if (!account || !viewer) {
     return (
       <>
+        {error && (
+          <div className="mx-auto max-w-lg">
+            <Notice tone="error">{error}</Notice>
+          </div>
+        )}
         <ConnectPrompt
-          title="Your profile"
+          title={google ? 'Now connect your wallet' : 'Your profile'}
           text="Connect a Cardano wallet to choose a name, bring your accounts together and see who votes for you."
         />
-        <div className="mx-auto max-w-lg">
-          <GoogleSignInCard />
+        <div className="mx-auto max-w-lg space-y-4 text-center">
+          <div className="text-left">
+            <GoogleSignInCard />
+          </div>
+          {google && signOutButton}
         </div>
       </>
     );
@@ -66,9 +104,7 @@ export function ProfileOverview({ children }: { children: ReactNode }) {
             Refresh
           </Button>
         )}
-        <Button variant="secondary" onClick={disconnect} icon={<LogOut size={17} />}>
-          Disconnect
-        </Button>
+        {signOutButton}
       </PageHeader>
 
       <div className="mb-4 space-y-3">
@@ -77,8 +113,9 @@ export function ProfileOverview({ children }: { children: ReactNode }) {
           <Notice tone="warning">This is a demo account with made-up figures. No wallet is connected.</Notice>
         ) : (
           <Notice tone="neutral">
-            Your picture, added accounts and proven roles last until you reload this tab. GovCircle cannot
-            save them yet.
+            {isRemembered
+              ? 'This browser remembers your accounts for a week. Your picture and proven roles last until you reload this tab.'
+              : 'Your picture, added accounts and proven roles last until you reload this tab. GovCircle cannot save them yet.'}
           </Notice>
         )}
         {account.network !== 'mainnet' && (

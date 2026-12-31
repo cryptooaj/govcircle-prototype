@@ -8,6 +8,7 @@ import {
   isAuthorizedCommitteeHotId,
   isRegisteredPool,
 } from '@/features/governance/server/governance-service';
+import type { WalletChallenge } from '@/features/sign-in/types';
 import { isControlledBy } from '@/lib/cardano/addresses';
 import { readDataSignature, type SignedBytes } from '@/lib/cardano/data-signature';
 
@@ -39,8 +40,8 @@ function hasValidSignature({ signedBytes, signature, publicKey }: SignedBytes): 
   return verify(null, signedBytes, key, signature);
 }
 
-function readSignature(proof: OwnershipProof): SignedBytes {
-  const message = ownershipMessage(proof);
+function readSignature(proof: OwnershipProof, challenge?: WalletChallenge | null): SignedBytes {
+  const message = ownershipMessage(proof, challenge);
   if (proof.subject === 'Account') {
     return readDataSignature(message, { signature: proof.signature, key: proof.publicKey });
   }
@@ -63,12 +64,15 @@ async function isOnChain({ subject, id }: OwnershipProof): Promise<boolean> {
 }
 
 /** Checks the time, the signature, that the key belongs to the id, and that the id holds its role on chain. */
-export async function verifyOwnership(proof: OwnershipProof): Promise<OwnershipVerdict> {
+export async function verifyOwnership(
+  proof: OwnershipProof,
+  challenge?: WalletChallenge | null,
+): Promise<OwnershipVerdict> {
   if (!isCurrent(proof)) return 'expired';
 
   let signed: SignedBytes;
   try {
-    signed = readSignature(proof);
+    signed = readSignature(proof, challenge);
     if (!hasValidSignature(signed)) return 'invalid-signature';
   } catch {
     // Malformed structures and keys end up here. The sender is untrusted, so this is an expected answer.

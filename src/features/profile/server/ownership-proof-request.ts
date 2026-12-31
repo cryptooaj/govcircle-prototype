@@ -29,6 +29,7 @@ export const ownershipProofSchema = z.discriminatedUnion('subject', [
     ...claim,
     signature: coseHex,
     publicKey: coseHex,
+    walletName: z.string().trim().min(1).max(40),
   }),
   z.strictObject({
     subject: z.literal('SPO'),

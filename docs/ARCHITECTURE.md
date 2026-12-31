@@ -18,6 +18,7 @@ src/
     delegation/     choosing who votes for you
     profile/        one person: name, picture, proven accounts and roles
     wallet/         CIP-30 connection and account
+    sign-in/        the session cookie, Google and the wallet's one-time code
     governance/     what the chain says: epoch, delegation, DRep status
     people/         people and their governance roles
     view-mode/      the general and the professional view
@@ -30,7 +31,7 @@ e2e/            Browser tests
 
 Imports go one way: `app` → `features` → `components`, `lib`, `config`. Features may use each other in
 this order only: `opinions` → `profile` → `delegation` → `wallet`, `actors` → `voting` → `wallet`, `actors` → `delegation`, `amendments` → `constitution`, `governance`, `communities` →
-`people` → `view-mode`.
+`people` → `view-mode`. Every feature may use `sign-in`, which uses none.
 ESLint (`import/no-restricted-paths`) rejects anything else.
 
 Inside a feature:
@@ -133,8 +134,9 @@ Pools and the committee vote with keys that are not in a browser wallet, so they
 
 ## The profile
 
-Linked accounts, proven roles and the picture live in `features/profile/components/profile-provider.tsx` until the tab
-is reloaded. The display name is in the browser's local storage.
+Linked accounts are in the session cookie, see `docs/SIGN_IN.md`. Proven roles and the picture live in
+`features/profile/components/profile-provider.tsx` until the tab is reloaded. The display name is in the browser's
+local storage.
 
 ## Conventions
 
@@ -167,9 +169,10 @@ Every change follows these rules.
 6. **The wallet signs, never GovCircle.** It never asks for a recovery phrase or a secret key. It prepares only votes
    and delegations, see "Transactions". Another kind needs the owner's decision and a test that reads it back. The text that
    proves ownership is built in `features/profile/lib/ownership-message.ts`, names the profile
-   it is for and expires. The server builds it again, checks the signature, the key and the chain, and stores nothing.
-7. **An address is not a login.** The connected address comes from the browser and can be faked. The backend must
-   not trust it without a verified signature (CIP-8), and must verify again what this frontend has verified.
+   it is for and expires. The server builds it again and checks the signature, the key and the chain.
+7. **An address is not a login.** The connected address comes from the browser and can be faked. Only a verified
+   signature over the server's one-time code (CIP-8) opens a session. The backend must verify again what this
+   frontend has verified. Sessions live in sealed cookies that scripts cannot read, see `docs/SIGN_IN.md`.
 8. **Roles come from the chain**, never from the visitor.
 9. **Errors say what to do, not what failed inside.** Causes are logged on the server only.
 10. **Addresses are personal data.** They travel in request bodies, not in URLs, and are neither logged nor cached.

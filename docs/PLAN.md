@@ -49,10 +49,15 @@ The backend is written in Java. Waiting for access to its repository. Then:
 The names, handles and ids are made up now. The photos are still those of real community members. The owner wants to
 replace them later. This has to happen before the site is announced.
 
-### 5a. Google sign-in: `needs decision`
+### 5a. Signing in: `waiting`
 
-The profile shows it as not available yet. Should it run in Next.js on Vercel or in the Java backend? It also needs a
-Google OAuth client from the owner. Recommended: the backend, because that is where profiles will be saved.
+The flow for Google and for wallets is designed in `docs/SIGN_IN.md`, built and tested against a stand-in for Google. It
+is off until the server has its settings. The owner:
+
+- sets `SESSION_SECRET` on the server, so that proven wallets survive a reload;
+- creates a Google OAuth client, once the domain and the pages for privacy and terms exist, see phase 6;
+- decides where people are saved. Recommended: Next.js keeps the cookie and the talk with Google, and the Java backend
+  keeps the people.
 
 ### 6. Production launch: `needs decision`
 
@@ -147,6 +152,7 @@ The owner accepted all of these. Voting came first.
 - Added the list of constitutions, the two views and the profile. The page `/wallet` became `/profile`, and Cardano's
   pages moved below `/cardano`.
 - Added open proposals and voting on preprod. Votes on mainnet stay off until one real wallet has voted on preprod.
+- Built the sign-in flow: Google with OAuth 2.0, wallets with a one-time code, one sealed session cookie.
 - Added choosing a representative on preprod. Votes and delegations now share one builder and one dialog.
 - Added the actors. Koios calls every change of a pool a registration, so the start of a pool is worked out from who had
   voting power when governance began. Before that, far too many pools seemed to vote regularly.

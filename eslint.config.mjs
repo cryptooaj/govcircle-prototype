@@ -29,6 +29,23 @@ const layerZones = [
     ].map((name) => `${FEATURES}/${name}`),
   },
   {
+    target: `${FEATURES}/sign-in`,
+    from: [
+      'people',
+      'communities',
+      'constitution',
+      'amendments',
+      'opinions',
+      'wallet',
+      'profile',
+      'governance',
+      'voting',
+      'delegation',
+      'actors',
+      'view-mode',
+    ].map((name) => `${FEATURES}/${name}`),
+  },
+  {
     target: [`${FEATURES}/people`, `${FEATURES}/communities`],
     from: [
       'constitution',

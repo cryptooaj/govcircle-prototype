@@ -1,22 +1,33 @@
 'use client';
 
-import { Wallet } from 'lucide-react';
+import { CircleUser, LogIn, Wallet } from 'lucide-react';
 import Link from 'next/link';
 
 import { Avatar } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import { PROFILE_ROUTE } from '@/config/routes';
 import { useWallet } from '@/features/wallet/components/wallet-provider';
 
 import { useProfile } from './profile-provider';
 
-/** In the header: connects a wallet, or shows who is connected. */
+/** In the header: opens the ways to sign in, or shows who is here. */
 export function AccountButton() {
   const { openWalletDialog } = useWallet();
-  const { viewer } = useProfile();
+  const { viewer, google, isGoogleAvailable } = useProfile();
 
-  if (!viewer) {
+  if (!viewer && google) {
     return (
+      <ButtonLink href={PROFILE_ROUTE} variant="secondary" icon={<CircleUser size={18} />}>
+        Profile
+      </ButtonLink>
+    );
+  }
+  if (!viewer) {
+    return isGoogleAvailable ? (
+      <Button onClick={openWalletDialog} icon={<LogIn size={18} />}>
+        Sign in
+      </Button>
+    ) : (
       <Button onClick={openWalletDialog} icon={<Wallet size={18} />}>
         Connect<span className="-ml-1 hidden sm:inline">wallet</span>
       </Button>

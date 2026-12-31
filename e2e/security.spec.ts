@@ -40,6 +40,11 @@ for (const url of [
   '/api/drep-votes',
   '/api/vote-reasons',
   '/api/vote-transactions',
+  '/api/delegation-transactions',
+  '/api/sign-in/google',
+  '/api/sign-in-challenges',
+  '/api/sign-out',
+  '/api/unlinked-accounts',
 ]) {
   test(`${url} refuses bad requests and other methods`, async ({ request }) => {
     const data = { network: 'mainnet', stakeAddress: 'stake1abc', drepId: null };

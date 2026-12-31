@@ -9,6 +9,8 @@ import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { OpinionSessionProvider } from '@/features/opinions/components/opinion-session-provider';
 import { AccountButton } from '@/features/profile/components/account-button';
 import { ProfileProvider } from '@/features/profile/components/profile-provider';
+import { GoogleButton } from '@/features/sign-in/components/google-button';
+import { getSignInState } from '@/features/sign-in/server/session';
 import { ViewModeButton } from '@/features/view-mode/components/view-mode-button';
 import { ViewModeProvider } from '@/features/view-mode/components/view-mode-provider';
 import { getViewMode } from '@/features/view-mode/server/get-view-mode';
@@ -27,6 +29,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // Reading the nonce also makes every page render per request, which a strict policy needs. See src/proxy.ts.
   const nonce = (await headers()).get('x-nonce') ?? undefined;
 
+  const signIn = await getSignInState();
+
   return (
     // The theme script changes the class before React starts.
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
@@ -35,8 +39,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
       <body className="flex min-h-dvh flex-col font-sans antialiased selection:bg-primary/25">
         <ViewModeProvider initial={await getViewMode()}>
-          <WalletProvider>
-            <ProfileProvider>
+          <WalletProvider otherSignIn={signIn.isGoogleAvailable && !signIn.google ? <GoogleButton /> : null}>
+            <ProfileProvider signIn={signIn}>
               <OpinionSessionProvider>
                 <SiteHeader>
                   <ViewModeButton />

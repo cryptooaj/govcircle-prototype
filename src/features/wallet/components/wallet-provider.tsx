@@ -53,7 +53,13 @@ export function useWallet(): WalletContextValue {
   return context;
 }
 
-export function WalletProvider({ children }: { children: ReactNode }) {
+interface WalletProviderProps {
+  /** Other ways to sign in, shown below the wallets. */
+  otherSignIn?: ReactNode;
+  children: ReactNode;
+}
+
+export function WalletProvider({ otherSignIn, children }: WalletProviderProps) {
   const { wallets, isSearching, search } = useInstalledWallets();
   const [account, setAccount] = useState<WalletAccount | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -135,7 +141,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       }}
     >
       {children}
-      {isDialogOpen && <WalletDialog onClose={() => setIsDialogOpen(false)} />}
+      {isDialogOpen && <WalletDialog otherSignIn={otherSignIn} onClose={() => setIsDialogOpen(false)} />}
     </WalletContext>
   );
 }

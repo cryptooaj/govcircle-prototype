@@ -20,16 +20,19 @@ export function AccountsCard() {
   const [isSigning, setIsSigning] = useState(false);
   const [error, setError] = useState('');
 
+  const showError = (reason: unknown) =>
+    setError(reason instanceof Error ? reason.message : 'The wallet did not answer.');
+
   const handleLink = async () => {
     setError('');
     setIsSigning(true);
-    try {
-      await linkCurrentAccount();
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'The wallet did not answer.');
-    } finally {
-      setIsSigning(false);
-    }
+    await linkCurrentAccount().catch(showError);
+    setIsSigning(false);
+  };
+
+  const handleUnlink = (stakeAddress: string) => {
+    setError('');
+    unlinkAccount(stakeAddress).catch(showError);
   };
 
   return (
@@ -63,7 +66,7 @@ export function AccountsCard() {
                   <IconButton
                     label={`Remove ${walletName} ${shorten(stakeAddress, 9, 5)}`}
                     icon={<Trash2 size={18} />}
-                    onClick={() => unlinkAccount(stakeAddress)}
+                    onClick={() => handleUnlink(stakeAddress)}
                   />
                 )}
               </div>

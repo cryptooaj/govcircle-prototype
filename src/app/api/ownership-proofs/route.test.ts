@@ -86,7 +86,7 @@ it.each([
   ['a signature from the future', prove({ ...poolClaim, issuedAt: '2026-12-30T12:06:00.000Z' }), 'expired'],
   [
     'an account with a malformed wallet signature',
-    { ...poolClaim, subject: 'Account', id: PROFILE, signature: '80', publicKey: 'a0' },
+    { ...poolClaim, subject: 'Account', id: PROFILE, signature: '80', publicKey: 'a0', walletName: 'Lace' },
     'invalid-signature',
   ],
 ])('refuses %s without asking the chain', async (_, body, expected) => {

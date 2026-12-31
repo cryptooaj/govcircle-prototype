@@ -26,7 +26,7 @@ test('connects, survives a refusal and a reload, and disconnects', async ({ page
   await page.reload();
   await expect(page.getByRole('link', { name: 'Open profile of Sara' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Disconnect' }).click();
+  await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page.getByRole('button', { name: 'Connect wallet' }).first()).toBeVisible();
 });
 

@@ -159,7 +159,7 @@ export const mockGovernanceStatus = (page: Page, changes: Partial<GovernanceStat
 
 /** Connects Lace and waits until the account shows in the header. */
 export async function connectLace(page: Page) {
-  await page.getByRole('banner').getByRole('button', { name: 'Connect' }).click();
+  await page.getByRole('banner').getByRole('button', { name: 'Sign in' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Lace' }).click();
   await expect(page.getByRole('link', { name: /Open profile of/ })).toBeVisible();
 }

@@ -3,9 +3,12 @@
 import { createContext, type ReactNode, useContext, useState } from 'react';
 
 import type { GovernanceRole } from '@/features/people/types';
+import { requestChallengeCode, requestSignOut, requestUnlink } from '@/features/sign-in/lib/sign-in-api';
+import type { SignInState } from '@/features/sign-in/types';
 import { useWallet } from '@/features/wallet/components/wallet-provider';
 import { signMessage } from '@/features/wallet/lib/cip30';
 import { browserStorage } from '@/lib/browser-storage';
+import { isStakeAddress } from '@/lib/cardano/addresses';
 import { shorten } from '@/lib/cardano/format';
 
 import { ownershipMessage } from '../lib/ownership-message';
@@ -27,9 +30,17 @@ interface ProfileContextValue {
   /** The accounts proven to belong to this person. The first one identifies the person. */
   accounts: LinkedAccount[];
   isCurrentAccountLinked: boolean;
+  isGoogleAvailable: boolean;
+  /** Set while signed in with Google. On its own it lets nobody post or vote. */
+  google: SignInState['google'];
+  /** True when this browser finds the accounts again after a reload. */
+  isRemembered: boolean;
   /** Asks the wallet for a signature. Rejects with a message that can be shown to the visitor. */
   linkCurrentAccount: () => Promise<void>;
-  unlinkAccount: (stakeAddress: string) => void;
+  /** Rejects with a message that can be shown to the visitor. */
+  unlinkAccount: (stakeAddress: string) => Promise<void>;
+  /** Ends the session and disconnects the wallet. Rejects with a message that can be shown to the visitor. */
+  signOut: () => Promise<void>;
   /** Rejects with a message that can be shown to the visitor. */
   proveRole: (proof: OwnershipProof & { subject: ProvableRoleType }) => Promise<void>;
   setDisplayName: (name: string) => void;
@@ -47,12 +58,21 @@ export function useProfile(): ProfileContextValue {
 const uniqueById = (roles: GovernanceRole[]) => [...new Map(roles.map((role) => [role.id, role])).values()];
 
 /**
- * Gathers a person's accounts and roles into one identity. Everything but the display name lasts until the tab
- * is closed or reloaded. This is the part that calls to the backend API will replace.
+ * Gathers a person's accounts and roles into one identity. `signIn` is what the session cookie remembers. Proven
+ * roles and the picture last until the tab is closed or reloaded. The backend will take over both.
  */
-export function ProfileProvider({ children }: { children: ReactNode }) {
-  const { account, isDemo, governance } = useWallet();
-  const [accounts, setAccounts] = useState<LinkedAccount[]>([]);
+export function ProfileProvider({ signIn, children }: { signIn: SignInState; children: ReactNode }) {
+  const { account, isDemo, governance, disconnect } = useWallet();
+  const [google, setGoogle] = useState(signIn.google);
+  const [accounts, setAccounts] = useState<LinkedAccount[]>(() =>
+    signIn.accounts.map((entry) => ({
+      ...entry,
+      network: isStakeAddress(entry.stakeAddress, 'mainnet') ? 'mainnet' : 'preprod',
+      // Known again once this wallet connects and the chain confirms it.
+      drepRole: null,
+    })),
+  );
+  const [isRemembered, setIsRemembered] = useState(signIn.accounts.length > 0);
   const [provenRoles, setProvenRoles] = useState<ProvenRole[]>([]);
   const [names, setNames] = useState<Partial<Record<string, string>>>({});
   const [avatars, setAvatars] = useState<Partial<Record<string, string>>>({});
@@ -89,8 +109,11 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       profileId: mainAddress ?? stakeAddress,
       issuedAt: new Date().toISOString(),
     };
-    const { signature, key } = await signMessage(walletId, stakeAddress, ownershipMessage(claim));
-    await requireVerified({ ...claim, signature, publicKey: key });
+    const code = await requestChallengeCode();
+    const message = ownershipMessage(claim, code ? { site: location.host, code } : null);
+    const { signature, key } = await signMessage(walletId, stakeAddress, message);
+    const answer = await requireVerified({ ...claim, signature, publicKey: key, walletName });
+    setIsRemembered(answer.isRemembered);
     setAccounts((current) =>
       current.some((entry) => entry.stakeAddress === stakeAddress)
         ? current
@@ -102,6 +125,20 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     await requireVerified(proof);
     const { subject: type, id, profileId } = proof;
     setProvenRoles((current) => [...current, { profileId, role: { type, id } }]);
+  };
+
+  const unlinkAccount = async (stakeAddress: string) => {
+    if (isRemembered) await requestUnlink(stakeAddress);
+    setAccounts((current) => current.filter((entry) => entry.stakeAddress !== stakeAddress));
+  };
+
+  const signOut = async () => {
+    if (google || isRemembered) await requestSignOut();
+    setGoogle(null);
+    setAccounts([]);
+    setProvenRoles([]);
+    setIsRemembered(false);
+    disconnect();
   };
 
   const setDisplayName = (name: string) => {
@@ -120,8 +157,11 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         accounts,
         isCurrentAccountLinked,
         linkCurrentAccount,
-        unlinkAccount: (stakeAddress) =>
-          setAccounts((current) => current.filter((entry) => entry.stakeAddress !== stakeAddress)),
+        isGoogleAvailable: signIn.isGoogleAvailable,
+        google,
+        isRemembered,
+        unlinkAccount,
+        signOut,
         proveRole,
         setDisplayName,
         setAvatar: (url) => {

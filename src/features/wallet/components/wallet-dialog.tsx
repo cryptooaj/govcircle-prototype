@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronRight, LoaderCircle, ShieldCheck } from 'lucide-react';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { Dialog, DialogBody } from '@/components/ui/dialog';
 import { ExternalLink } from '@/components/ui/external-link';
@@ -18,7 +18,12 @@ const SUGGESTED_WALLETS = [
   { name: 'Vespr', url: 'https://vespr.xyz' },
 ];
 
-export function WalletDialog({ onClose }: { onClose: () => void }) {
+interface WalletDialogProps {
+  otherSignIn?: ReactNode;
+  onClose: () => void;
+}
+
+export function WalletDialog({ otherSignIn, onClose }: WalletDialogProps) {
   const { installedWallets, isSearchingWallets, connect, connectDemo } = useWallet();
   const [connectingId, setConnectingId] = useState<string | null>(null);
   const [error, setError] = useState('');
@@ -40,7 +45,7 @@ export function WalletDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog
       layout="small"
-      title="Connect your wallet"
+      title={otherSignIn ? 'Sign in' : 'Connect your wallet'}
       description="Your wallet is your identity here. You need it to post and comment."
       onClose={onClose}
     >
@@ -86,6 +91,21 @@ export function WalletDialog({ onClose }: { onClose: () => void }) {
           Connecting only shares your address, balance and DRep key. GovCircle cannot move funds and will
           never ask for your recovery phrase.
         </p>
+
+        {otherSignIn && (
+          <div className="border-t border-border pt-4">
+            <p className="mb-3 text-[15px] text-muted">
+              No wallet at hand? Google recognises you too. You can connect a wallet later to post and vote.
+              {installedWallets.length > 0 && (
+                <span className="hidden pointer-coarse:inline">
+                  {' '}
+                  Google does not open inside a wallet app.
+                </span>
+              )}
+            </p>
+            {otherSignIn}
+          </div>
+        )}
 
         <button
           type="button"

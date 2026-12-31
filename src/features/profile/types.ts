@@ -37,6 +37,21 @@ export interface OwnershipProof extends OwnershipClaim {
   signature: string;
   /** Hex. For an account a COSE_Key, otherwise the plain public key. */
   publicKey: string;
+  /** For an account only. It is a label for the person's own list and proves nothing. */
+  walletName?: string;
 }
 
-export type OwnershipVerdict = 'verified' | 'expired' | 'invalid-signature' | 'wrong-key' | 'not-on-chain';
+export type OwnershipVerdict =
+  | 'verified'
+  | 'expired'
+  | 'invalid-signature'
+  | 'wrong-key'
+  | 'not-on-chain'
+  | 'session-changed'
+  | 'too-many-accounts';
+
+export interface OwnershipAnswer {
+  verdict: OwnershipVerdict;
+  /** True when this browser finds the account again after a reload. */
+  isRemembered: boolean;
+}
