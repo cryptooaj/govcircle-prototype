@@ -60,7 +60,7 @@ export function WalletDialog({ otherSignIn, onClose }: WalletDialogProps) {
                   type="button"
                   disabled={connectingId !== null}
                   onClick={() => handleConnect(wallet.id)}
-                  className="flex min-h-14 w-full items-center gap-3 rounded-xl border border-border px-3 py-2 text-left transition-colors hover:border-primary hover:bg-surface-muted disabled:cursor-wait disabled:opacity-60"
+                  className="flex min-h-14 w-full items-center gap-3 rounded-xl border border-border px-3 py-2 text-left press hover:border-primary hover:bg-surface-muted disabled:cursor-wait disabled:opacity-60"
                 >
                   <WalletIcon icon={wallet.icon} />
                   <span className="flex-1 font-semibold">{wallet.name}</span>

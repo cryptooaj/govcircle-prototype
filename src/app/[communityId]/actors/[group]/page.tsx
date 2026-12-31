@@ -8,6 +8,7 @@ import { PageContainer } from '@/components/ui/page-container';
 import { PageHeader } from '@/components/ui/page-header';
 import { type ActorGroup, communityRoutes } from '@/config/routes';
 import { ActorDirectory } from '@/features/actors/components/actor-directory';
+import { ActorsSkeleton } from '@/features/actors/components/actors-skeleton';
 import { CommitteeOverview } from '@/features/actors/components/committee-overview';
 import { GroupTabs } from '@/features/actors/components/group-tabs';
 import { isActorGroup } from '@/features/actors/lib/actor-groups';
@@ -52,10 +53,7 @@ export default async function ActorGroupPage({ params, searchParams }: Props) {
           <ArrowRight size={17} aria-hidden="true" />
         </Link>
       )}
-      <Suspense
-        key={group}
-        fallback={<p className="text-muted">Reading every vote from Cardano. This can take a few seconds…</p>}
-      >
+      <Suspense key={group} fallback={<ActorsSkeleton />}>
         {group === 'committee' ? (
           <CommitteeOverview communityId={communityId} />
         ) : (

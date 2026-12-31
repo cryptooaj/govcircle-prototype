@@ -100,6 +100,11 @@ Registering as a DRep, and a published reason with a vote (CIP-100), which needs
 Lists of DReps, pool operators and the committee, with a record of each: votes, reasons, timing and voting power, and
 charts to explore them. Left out because they need the backend: badges, discussions and following someone.
 
+### 9a. Motion: `done`
+
+Every page answers a press, arrives in one short wave and says when it is loading. The rules are under "Motion" in
+`docs/ARCHITECTURE.md`. People who ask their device for less motion get fades only.
+
 ### 10. Planned areas: `needs decision`
 
 Circle, Treasury, Analytics. Pick the next one.
@@ -156,3 +161,5 @@ The owner accepted all of these. Voting came first.
 - Added choosing a representative on preprod. Votes and delegations now share one builder and one dialog.
 - Added the actors. Koios calls every change of a pool a registration, so the start of a pool is worked out from who had
   voting power when governance began. Before that, far too many pools seemed to vote regularly.
+- Added motion to every page, after the skill `emil-design-eng`. The package `tw-animate-css` is gone: one file of our own
+  holds every rule, and dialogs can now leave visibly too.

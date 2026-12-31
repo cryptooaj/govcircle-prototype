@@ -37,7 +37,7 @@ export function AccountButton() {
     <Link
       href={PROFILE_ROUTE}
       aria-label={`Open profile of ${viewer.username}`}
-      className="flex min-h-11 items-center gap-2 rounded-lg border border-border px-1.5 transition-colors hover:border-primary sm:pr-3"
+      className="flex min-h-11 items-center gap-2 rounded-lg border border-border px-1.5 press hover:border-primary sm:pr-3"
     >
       <Avatar src={viewer.avatarUrl} />
       <span className="hidden max-w-36 leading-tight sm:block">

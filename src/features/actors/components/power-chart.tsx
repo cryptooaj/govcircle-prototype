@@ -122,13 +122,16 @@ export function PowerChart({ points }: { points: PowerPoint[] }) {
               ))}
               <path
                 d={`M${line} L${plot.right},${plot.bottom} L${plot.left},${plot.bottom} Z`}
-                className="fill-primary/10"
+                key={`area-${range}`}
+                className="fade-in wait-300 fill-primary/10"
               />
               <path
                 d={`M${line}`}
+                key={`line-${range}`}
                 strokeWidth={2}
                 strokeLinejoin="round"
-                className="fill-none stroke-primary"
+                pathLength={1}
+                className="draw-in fill-none stroke-primary"
               />
               <text x={plot.left} y={plot.height - 6} className="fill-muted text-xs">
                 {formatMonth(first.startsAt)}

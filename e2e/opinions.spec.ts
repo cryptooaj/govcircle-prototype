@@ -74,7 +74,7 @@ test('asks for a wallet when a visitor without one reacts or replies', async ({ 
   const comment = page.locator('#comment-1');
   for (const name of [/^Like/, /^Dislike/, /^Favorite/, 'Reply']) {
     await comment.getByRole('button', { name }).click();
-    await expect(page.getByRole('dialog', { name: 'Connect your wallet' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Sign in' })).toBeVisible();
     await page.keyboard.press('Escape');
   }
   await connectLace(page);

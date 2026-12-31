@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useProfile } from '@/features/profile/components/profile-provider';
@@ -22,6 +24,7 @@ export function CommentsSection({ opinion, amendmentCount, references }: Comment
   const { openWalletDialog } = useWallet();
   const { viewer } = useProfile();
   const { changedComments, saveComments } = useOpinionSession();
+  const [addedId, setAddedId] = useState<string | null>(null);
   const comments = changedComments[opinion.id] ?? opinion.comments;
 
   const addComment = (text: string, parentId: string | null) => {
@@ -37,6 +40,7 @@ export function CommentsSection({ opinion, amendmentCount, references }: Comment
       favoritedBy: [],
     };
     saveComments(opinion.id, [comment, ...comments]);
+    setAddedId(comment.id);
   };
 
   const handleReaction = (commentId: string, reaction: Reaction) => {
@@ -71,6 +75,7 @@ export function CommentsSection({ opinion, amendmentCount, references }: Comment
               comment={comment}
               comments={comments}
               viewerId={viewer?.id ?? null}
+              addedId={addedId}
               references={references}
               amendmentCount={amendmentCount}
               onReply={addComment}

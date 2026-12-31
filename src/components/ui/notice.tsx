@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 const TONES: Record<'neutral' | 'warning' | 'error', { icon: LucideIcon; className: string }> = {
   neutral: { icon: FlaskConical, className: 'border border-border bg-surface-muted text-sm' },
   warning: { icon: TriangleAlert, className: 'bg-warning/10 text-warning' },
-  error: { icon: TriangleAlert, className: 'bg-error/10 text-error' },
+  error: { icon: TriangleAlert, className: 'enter bg-error/10 text-error' },
 };
 
 export function Notice({ tone, children }: { tone: keyof typeof TONES; children: ReactNode }) {

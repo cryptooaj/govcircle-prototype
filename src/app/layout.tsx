@@ -6,6 +6,7 @@ import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { ThemeScript } from '@/components/layout/theme-script';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
+import { PageTransition } from '@/components/motion/page-transition';
 import { OpinionSessionProvider } from '@/features/opinions/components/opinion-session-provider';
 import { AccountButton } from '@/features/profile/components/account-button';
 import { ProfileProvider } from '@/features/profile/components/profile-provider';
@@ -49,7 +50,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                   </span>
                   <AccountButton />
                 </SiteHeader>
-                <main className="flex-1">{children}</main>
+                <main className="flex-1">
+                  <PageTransition watch="area">{children}</PageTransition>
+                </main>
                 <SiteFooter />
               </OpinionSessionProvider>
             </ProfileProvider>

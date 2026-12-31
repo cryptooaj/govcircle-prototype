@@ -3,16 +3,18 @@
 import { X } from 'lucide-react';
 import { type ReactNode, useId, useLayoutEffect, useRef } from 'react';
 
+import { playExit } from '@/components/motion/play-exit';
+
 import { IconButton } from './button';
 
 const LAYOUTS = {
   /** A sheet from the bottom on phones, a small window elsewhere. */
   small:
-    'mt-auto mb-0 max-w-full rounded-t-2xl slide-in-from-bottom-4 sm:m-auto sm:max-w-md sm:rounded-2xl max-h-[92dvh]',
-  medium: 'm-auto max-w-[min(42rem,calc(100vw-1.5rem))] max-h-[92dvh] rounded-2xl zoom-in-95',
-  large: 'm-auto h-[92dvh] max-w-[min(72rem,calc(100vw-1.5rem))] max-h-none rounded-2xl zoom-in-95',
+    'mt-auto mb-0 max-w-full rounded-t-2xl dialog-sheet sm:dialog-window sm:m-auto sm:max-w-md sm:rounded-2xl max-h-[92dvh]',
+  medium: 'm-auto max-w-[min(42rem,calc(100vw-1.5rem))] max-h-[92dvh] rounded-2xl dialog-window',
+  large: 'm-auto h-[92dvh] max-w-[min(72rem,calc(100vw-1.5rem))] max-h-none rounded-2xl dialog-window',
   /** A panel along the left edge. */
-  drawer: 'm-0 h-dvh max-h-none max-w-[min(18rem,85vw)] slide-in-from-left',
+  drawer: 'm-0 h-dvh max-h-none max-w-[min(18rem,85vw)] dialog-drawer',
 };
 
 interface DialogProps {
@@ -32,10 +34,13 @@ export function Dialog({ title, description, layout = 'medium', onClose, childre
   const titleId = useId();
 
   useLayoutEffect(() => {
-    const dialog = ref.current;
-    dialog?.showModal();
-    // Closing before removal returns focus to where it was.
-    return () => dialog?.close();
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => {
+      // Closing before removal returns focus to where it was.
+      dialog.close();
+      playExit(dialog);
+    };
   }, []);
 
   return (
@@ -50,7 +55,7 @@ export function Dialog({ title, description, layout = 'medium', onClose, childre
         // The dialog itself is only hit through its backdrop, because the content covers it.
         if (event.target === event.currentTarget) onClose();
       }}
-      className={`w-full overflow-hidden border border-border bg-surface text-foreground shadow-2xl duration-200 animate-in fade-in backdrop:bg-black/60 ${LAYOUTS[layout]}`}
+      className={`w-full overflow-hidden border border-border bg-surface text-foreground shadow-2xl backdrop:bg-black/60 ${LAYOUTS[layout]}`}
     >
       <div className="flex h-full max-h-[inherit] flex-col">
         <header className="flex shrink-0 items-start justify-between gap-4 px-5 pt-4 pb-3 sm:px-6">

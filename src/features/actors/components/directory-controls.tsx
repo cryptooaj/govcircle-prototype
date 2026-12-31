@@ -102,7 +102,7 @@ export function DirectoryControls({ role, view, children }: DirectoryControlsPro
           </select>
         </label>
       </div>
-      <div aria-busy={isPending} className="transition-opacity aria-busy:opacity-50">
+      <div aria-busy={isPending} className="transition-opacity aria-busy:opacity-50 aria-busy:delay-150">
         {children}
       </div>
     </>

@@ -18,8 +18,17 @@ const RINGS = [
   { dots: ring(18, 314, 11, 0), opacity: 0.6 },
 ];
 
+interface CircleMarkProps {
+  className?: string;
+  /** Lets the rings spread from the middle once, for the first screen of an area. */
+  isRippling?: boolean;
+}
+
+/** One ring after the other, from the inside out. */
+const RIPPLES = ['ripple-in', 'ripple-in wait-100', 'ripple-in wait-150'];
+
 /** The GovCircle mark, drawn in the current text colour. */
-export function CircleMark({ className }: { className?: string }) {
+export function CircleMark({ className, isRippling = false }: CircleMarkProps) {
   return (
     <svg viewBox="-6 -6 652 652" className={className} fill="currentColor" aria-hidden="true">
       <circle
@@ -31,8 +40,8 @@ export function CircleMark({ className }: { className?: string }) {
         strokeWidth="4"
         opacity="0.7"
       />
-      {RINGS.map(({ dots, opacity }) => (
-        <g key={dots.length} opacity={opacity}>
+      {RINGS.map(({ dots, opacity }, index) => (
+        <g key={dots.length} opacity={opacity} className={isRippling ? RIPPLES[index] : undefined}>
           {dots.map(({ x, y, size }) => (
             <circle key={`${x}-${y}`} cx={x} cy={y} r={size} />
           ))}

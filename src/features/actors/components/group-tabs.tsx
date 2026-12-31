@@ -1,5 +1,7 @@
 import Link from 'next/link';
 
+import { ActiveMark } from '@/components/motion/active-mark';
+import { LinkPending } from '@/components/motion/link-pending';
 import { type ActorGroup, communityRoutes } from '@/config/routes';
 
 const TABS: { group: ActorGroup; label: string; code: string }[] = [
@@ -13,17 +15,21 @@ export function GroupTabs({ communityId, current }: { communityId: string; curre
   return (
     <nav
       aria-label="Actors"
-      className="grid w-full grid-cols-3 gap-1 rounded-xl bg-surface-muted p-1 md:w-auto"
+      className="isolate grid w-full grid-cols-3 gap-1 rounded-xl bg-surface-muted p-1 md:w-auto"
     >
       {TABS.map(({ group, label, code }) => (
         <Link
           key={group}
           href={communityRoutes(communityId).actorGroup(group)}
           aria-current={group === current ? 'page' : undefined}
-          className="flex min-h-12 flex-col items-center justify-center rounded-lg px-2 text-center text-[13px] leading-tight font-semibold text-muted hover:text-foreground aria-[current]:bg-surface aria-[current]:text-foreground aria-[current]:shadow-sm sm:px-5 sm:text-[15px]"
+          className="relative flex min-h-12 flex-col items-center justify-center rounded-lg px-2 text-center text-[13px] leading-tight font-semibold text-muted transition-colors hover:text-foreground aria-[current]:text-foreground sm:px-5 sm:text-[15px]"
         >
           {label}
           <span className="text-xs font-normal">{code}</span>
+          <LinkPending />
+          {group === current && (
+            <ActiveMark group="actors" className="inset-0 -z-10 rounded-lg bg-surface shadow-sm" />
+          )}
         </Link>
       ))}
     </nav>

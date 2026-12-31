@@ -22,7 +22,7 @@ export async function ProposalList({ communityId, network, limit }: ProposalList
   }
   if (proposals.length === 0) return <p className="text-muted">Nothing is open for a vote right now.</p>;
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
+    <div className="fade-in grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
       {proposals.slice(0, limit).map((proposal) => (
         <ProposalCard key={proposal.id} communityId={communityId} proposal={proposal} />
       ))}

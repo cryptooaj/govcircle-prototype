@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { LinkPending } from '@/components/motion/link-pending';
 import { PageContainer } from '@/components/ui/page-container';
 import { PageHeader } from '@/components/ui/page-header';
 import { communityRoutes } from '@/config/routes';
@@ -39,10 +40,11 @@ export default async function ChangesPage({ params, searchParams }: PageProps<'/
             key={after.version}
             href={communityRoutes(communityId).changesIn(after.version)}
             aria-current={after === current.after ? 'page' : undefined}
-            className="flex min-h-12 items-center gap-2.5 rounded-lg border border-border bg-surface px-5 text-lg font-bold text-muted transition-colors hover:border-primary hover:text-primary aria-[current]:border-primary aria-[current]:bg-primary aria-[current]:text-on-primary"
+            className="flex min-h-12 items-center gap-2.5 rounded-lg border border-border bg-surface px-5 text-lg font-bold relative overflow-hidden text-muted press hover:border-primary hover:text-primary aria-[current]:border-primary aria-[current]:bg-primary aria-[current]:text-on-primary"
           >
             v{before.version}
             <ArrowRight size={18} aria-label="to" />v{after.version}
+            <LinkPending />
           </Link>
         ))}
       </nav>

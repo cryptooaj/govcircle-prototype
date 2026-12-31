@@ -1,0 +1,241 @@
+/*
+ * All motion of the site. "Motion" in docs/ARCHITECTURE.md says when to use what. Values follow the skill
+ * emil-design-eng: short, quick at the start, and only `transform` and `opacity` move.
+ */
+@theme {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root {
+  --rise: 8px;
+  --shrink: 0.96;
+}
+
+/* Feedback: the page has heard the visitor. */
+
+@utility press {
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    opacity 150ms ease,
+    transform 160ms var(--ease-out);
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+/* For cards that are one large link. */
+@utility lift {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 200ms ease,
+    transform 200ms var(--ease-out);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px -12px rgb(13 23 48 / 0.25);
+    }
+  }
+  &:active {
+    transform: scale(0.99);
+  }
+}
+
+/* Entrances: something is new here. */
+
+@utility fade-in {
+  animation: fade-in 200ms var(--ease-out) var(--wait, 0ms) backwards;
+}
+
+@utility enter {
+  animation: enter 220ms var(--ease-out) var(--wait, 0ms) backwards;
+}
+
+@utility pop-in {
+  animation: pop-in 180ms var(--ease-out) backwards;
+}
+
+/* Explanation: a size or a course unfolds once. */
+
+@utility grow-in {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: grow-in 600ms var(--ease-out) backwards;
+}
+
+/* Needs pathLength="1" on the shape. */
+@utility draw-in {
+  animation: draw-in 700ms var(--ease-in-out) var(--wait, 0ms) backwards;
+}
+
+@utility ripple-in {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: ripple-in 700ms var(--ease-out) var(--wait, 0ms) backwards;
+}
+
+/* For the second thing in a pair, such as `wait-150`. */
+@utility wait-* {
+  --wait: calc(--value(integer) * 1ms);
+}
+
+/* Waiting. The delay keeps quick answers from flickering. */
+@utility pending-line {
+  transform-origin: 0 50%;
+  animation: pending-line 1.2s var(--ease-in-out) 150ms infinite backwards;
+}
+
+/* Dialogs arrive from where they belong and leave the same way, a little faster. */
+
+@utility dialog-window {
+  animation: window-in 220ms var(--ease-out);
+  &[data-leaving] {
+    animation: window-out 150ms var(--ease-out) forwards;
+  }
+}
+
+@utility dialog-sheet {
+  animation: sheet-in 320ms var(--ease-drawer);
+  &[data-leaving] {
+    animation: sheet-out 200ms var(--ease-drawer) forwards;
+  }
+}
+
+@utility dialog-drawer {
+  animation: drawer-in 300ms var(--ease-drawer);
+  &[data-leaving] {
+    animation: drawer-out 200ms var(--ease-drawer) forwards;
+  }
+}
+
+dialog::backdrop {
+  animation: fade-in 220ms var(--ease-out);
+}
+dialog[data-leaving]::backdrop {
+  animation: fade-out 200ms var(--ease-out) forwards;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--shrink));
+  }
+}
+@keyframes grow-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes draw-in {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ripple-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@keyframes pending-line {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+@keyframes window-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--shrink));
+  }
+}
+@keyframes window-out {
+  to {
+    opacity: 0;
+    transform: scale(var(--shrink));
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes drawer-out {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* Fewer and gentler, not none: things still fade and change colour, but nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --rise: 0px;
+    --shrink: 1;
+  }
+  *,
+  ::before,
+  ::after {
+    transition-property: color, background-color, border-color, fill, stroke, opacity !important;
+    scroll-behavior: auto !important;
+  }
+  .press:active:not(:disabled),
+  .lift:hover,
+  .lift:active {
+    transform: none;
+  }
+  .grow-in,
+  .draw-in,
+  .ripple-in,
+  .animate-spin {
+    animation: none;
+  }
+  .pending-line {
+    animation-name: fade-in;
+    animation-iteration-count: 1;
+  }
+  [class*='dialog-'] {
+    animation: fade-in 200ms var(--ease-out);
+  }
+}

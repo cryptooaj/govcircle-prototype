@@ -1,6 +1,8 @@
 .next
 .claude/skills/connect-wallet
 .claude/skills/governance-guide
+.claude/skills/emil-design-eng
+.claude/skills/choreograph
 package-lock.json
 next-env.d.ts
 playwright-report

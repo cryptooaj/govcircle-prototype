@@ -18,6 +18,8 @@ interface CommentThreadProps {
   comments: Comment[];
   /** Null while no wallet is connected. Reacting and replying then ask for one. */
   viewerId: string | null;
+  /** The comment that the visitor has just written. */
+  addedId: string | null;
   references: ReferenceOptions;
   amendmentCount: number;
   onReply: (text: string, parentId: string) => void;
@@ -27,7 +29,8 @@ interface CommentThreadProps {
 
 /** A comment and, below it, the replies to it. */
 export function CommentThread(props: CommentThreadProps) {
-  const { comment, comments, viewerId, references, amendmentCount, onReply, onReact, onConnect } = props;
+  const { comment, comments, viewerId, addedId, references, amendmentCount, onReply, onReact, onConnect } =
+    props;
   const { author } = comment;
   const [isReplying, setIsReplying] = useState(false);
   const replies = comments.filter((other) => other.parentId === comment.id);
@@ -39,7 +42,7 @@ export function CommentThread(props: CommentThreadProps) {
   ] as const;
 
   return (
-    <div>
+    <div className={comment.id === addedId ? 'enter' : ''}>
       <article id={commentAnchor(comment.id)} className="flex gap-3 rounded-lg target:bg-primary/5">
         <Avatar src={author.avatarUrl} />
         <div className="min-w-0 flex-1">
@@ -72,16 +75,18 @@ export function CommentThread(props: CommentThreadProps) {
             </button>
           </div>
           {isReplying && viewerId !== null && (
-            <CommentEditor
-              label={`Reply to ${author.username}`}
-              references={references}
-              amendmentCount={amendmentCount}
-              onCancel={() => setIsReplying(false)}
-              onSubmit={(text) => {
-                onReply(text, comment.id);
-                setIsReplying(false);
-              }}
-            />
+            <div className="enter">
+              <CommentEditor
+                label={`Reply to ${author.username}`}
+                references={references}
+                amendmentCount={amendmentCount}
+                onCancel={() => setIsReplying(false)}
+                onSubmit={(text) => {
+                  onReply(text, comment.id);
+                  setIsReplying(false);
+                }}
+              />
+            </div>
           )}
         </div>
       </article>
@@ -120,11 +125,11 @@ function ReactionButton({
       aria-label={`${label}, ${count}`}
       aria-pressed={isActive}
       onClick={onClick}
-      className={`flex min-h-11 min-w-11 items-center gap-1.5 px-1 text-sm transition-colors hover:text-foreground ${
+      className={`flex min-h-11 min-w-11 items-center gap-1.5 px-1 text-sm press hover:text-foreground ${
         isActive ? activeClassName : 'text-muted'
       }`}
     >
-      <Icon size={15} className={isActive ? 'fill-current' : ''} aria-hidden="true" />
+      <Icon size={15} className={isActive ? 'pop-in fill-current' : ''} aria-hidden="true" />
       {count}
     </button>
   );

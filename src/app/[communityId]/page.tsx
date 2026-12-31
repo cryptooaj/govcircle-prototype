@@ -18,6 +18,7 @@ import { getOpinionSummaries } from '@/features/opinions/server/opinion-reposito
 import { RoleGuide } from '@/features/people/components/role-guide';
 import { ShownIn } from '@/features/view-mode/components/shown-in';
 import { ProposalList } from '@/features/voting/components/proposal-list';
+import { ProposalListSkeleton } from '@/features/voting/components/proposal-list-skeleton';
 
 const RECENT_OPINIONS = 4;
 const CLOSING_PROPOSALS = 2;
@@ -60,7 +61,10 @@ export default async function CommunityOverviewPage({ params }: PageProps<'/[com
   return (
     <>
       <section className="relative overflow-hidden bg-brand text-white">
-        <CircleMark className="pointer-events-none absolute top-1/2 -right-[38%] w-[95%] -translate-y-1/2 text-brand-soft opacity-60 sm:-right-[12%] sm:w-[58%] sm:opacity-100 lg:right-[2%] lg:w-[min(42%,34rem)]" />
+        <CircleMark
+          isRippling
+          className="pointer-events-none absolute top-1/2 -right-[38%] w-[95%] -translate-y-1/2 text-brand-soft opacity-60 sm:-right-[12%] sm:w-[58%] sm:opacity-100 lg:right-[2%] lg:w-[min(42%,34rem)]"
+        />
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:py-24 lg:px-8 lg:py-32">
           <h1 className="max-w-[14ch] text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-6xl">
             The {community.constitutionTitle} belongs to you
@@ -71,13 +75,13 @@ export default async function CommunityOverviewPage({ params }: PageProps<'/[com
           <div className="mt-8 flex flex-col gap-3 text-center font-bold sm:flex-row">
             <Link
               href={latestHref}
-              className="rounded-lg border-2 border-white bg-white px-6 py-2.5 text-brand transition-colors hover:bg-white/90"
+              className="rounded-lg border-2 border-white bg-white px-6 py-2.5 text-brand press hover:bg-white/90"
             >
               Read the constitution
             </Link>
             <Link
               href={routes.proposals()}
-              className="rounded-lg border-2 border-white/70 bg-brand px-6 py-2.5 transition-colors hover:border-white"
+              className="rounded-lg border-2 border-white/70 bg-brand px-6 py-2.5 press hover:border-white"
             >
               See open votes
             </Link>
@@ -101,10 +105,14 @@ export default async function CommunityOverviewPage({ params }: PageProps<'/[com
               <p className="mt-1.5 mb-3 text-muted">{step.text}</p>
               <Link
                 href={step.href}
-                className="mt-auto flex min-h-11 items-center gap-1.5 font-semibold text-primary hover:underline"
+                className="group mt-auto flex min-h-11 items-center gap-1.5 font-semibold text-primary hover:underline"
               >
                 {step.action}
-                <ArrowRight size={17} aria-hidden="true" />
+                <ArrowRight
+                  size={17}
+                  className="transition-transform group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           ))}
@@ -120,7 +128,7 @@ export default async function CommunityOverviewPage({ params }: PageProps<'/[com
               All proposals
             </Link>
           </div>
-          <Suspense fallback={<p className="text-muted">Reading proposals from Cardano…</p>}>
+          <Suspense fallback={<ProposalListSkeleton count={CLOSING_PROPOSALS} />}>
             <ProposalList communityId={communityId} network="mainnet" limit={CLOSING_PROPOSALS} />
           </Suspense>
         </section>

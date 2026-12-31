@@ -75,6 +75,7 @@ export function TransactionDialog(props: TransactionDialogProps) {
     return (
       <Dialog title={sentTitle} layout="small" onClose={onClose}>
         <DialogBody>
+          <SentMark />
           <p>{sentText}</p>
           <ExternalLink href={transactionUrl(network, transactionHash)}>See the transaction</ExternalLink>
           <ShownIn mode="professional">
@@ -114,6 +115,25 @@ export function TransactionDialog(props: TransactionDialogProps) {
   );
 }
 
+/** The one moment worth celebrating: the circle closes, then the check follows. */
+function SentMark() {
+  return (
+    <svg viewBox="0 0 48 48" className="mb-4 size-14 text-success" aria-hidden="true">
+      <circle cx="24" cy="24" r="24" className="pop-in fill-success/15" />
+      <path
+        d="M14 25l7 7 13-15"
+        pathLength={1}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="draw-in wait-100"
+      />
+    </svg>
+  );
+}
+
 /** The exact amounts in the transaction that the wallet is about to show. */
 function Costs({ transaction }: { transaction: PreparedTransaction | null }) {
   const hasDeposit = transaction !== null && transaction.deposit !== '0';
@@ -122,11 +142,15 @@ function Costs({ transaction }: { transaction: PreparedTransaction | null }) {
       <div className="flex justify-between gap-4">
         <dt>Network fee</dt>
         <dd className="font-semibold tabular-nums">
-          {transaction ? `${formatExactAda(BigInt(transaction.fee))} ADA` : 'Working it out…'}
+          {transaction ? (
+            <span className="fade-in">{formatExactAda(BigInt(transaction.fee))} ADA</span>
+          ) : (
+            'Working it out…'
+          )}
         </dd>
       </div>
       {hasDeposit && (
-        <div className="mt-2 flex justify-between gap-4 border-t border-border pt-2">
+        <div className="enter mt-2 flex justify-between gap-4 border-t border-border pt-2">
           <dt>
             Deposit
             <span className="block text-sm text-muted">

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { LinkPending } from '@/components/motion/link-pending';
 import { CopyableId } from '@/components/ui/copyable-id';
 import { communityRoutes } from '@/config/routes';
 import { ShownIn } from '@/features/view-mode/components/shown-in';
@@ -18,7 +19,7 @@ export function ProposalCard({ communityId, proposal }: ProposalCardProps) {
   const { id, network, type, title, abstract, closesAt, requested } = proposal;
   const { name, effect } = PROPOSAL_TYPE_INFO[type];
   return (
-    <article className="relative flex flex-col rounded-xl border border-border bg-surface p-5 transition-colors hover:border-primary">
+    <article className="relative flex flex-col overflow-hidden rounded-xl border border-border bg-surface p-5 lift hover:border-primary">
       <p className="text-sm font-semibold text-primary">{name}</p>
       <h3 className="mt-1 line-clamp-3 text-lg leading-snug font-bold break-words">
         {/* The stretched link makes the whole card one target. */}
@@ -27,6 +28,7 @@ export function ProposalCard({ communityId, proposal }: ProposalCardProps) {
           className="after:absolute after:inset-0 after:rounded-xl"
         >
           {title ?? 'Proposal without a readable title'}
+          <LinkPending />
         </Link>
       </h3>
       <p className="mt-2 line-clamp-3 break-words text-muted">{abstract ?? effect}</p>

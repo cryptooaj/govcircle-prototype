@@ -15,7 +15,7 @@ interface ButtonStyle {
 }
 
 const buttonClasses = (variant: keyof typeof VARIANTS, shape: string, className: string) =>
-  `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg text-[15px] font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${shape} ${VARIANTS[variant]} ${className}`;
+  `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg text-[15px] font-semibold whitespace-nowrap press disabled:cursor-not-allowed disabled:opacity-50 ${shape} ${VARIANTS[variant]} ${className}`;
 
 export function Button({
   variant = 'primary',

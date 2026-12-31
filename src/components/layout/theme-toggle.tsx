@@ -19,8 +19,8 @@ export function ThemeToggle() {
       onClick={toggle}
       icon={
         <>
-          <Sun size={20} className="hidden dark:block" />
-          <Moon size={20} className="dark:hidden" />
+          <Sun size={20} className="pop-in hidden dark:block" />
+          <Moon size={20} className="pop-in dark:hidden" />
         </>
       }
     />

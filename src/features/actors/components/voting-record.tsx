@@ -81,7 +81,7 @@ export function VotingRecord({ communityId, voterId, voterName, record }: Voting
               setChoice(choice === option ? null : option);
               setRows(FIRST_ROWS);
             }}
-            className="flex min-h-14 items-center gap-2.5 rounded-lg border border-border px-3 text-left transition-colors hover:border-primary disabled:cursor-default disabled:opacity-60 disabled:hover:border-border aria-pressed:border-primary aria-pressed:bg-primary/10"
+            className="flex min-h-14 items-center gap-2.5 rounded-lg border border-border px-3 text-left press hover:border-primary disabled:cursor-default disabled:opacity-60 disabled:hover:border-border aria-pressed:border-primary aria-pressed:bg-primary/10"
           >
             <VoteMark choice={option} />
             <span className="leading-tight">

@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
+import { LinkPending } from '@/components/motion/link-pending';
 import { communityRoutes } from '@/config/routes';
 import { ShownIn } from '@/features/view-mode/components/shown-in';
 
@@ -17,7 +18,7 @@ interface VersionCardProps {
 
 export function VersionCard({ version, isLatest }: VersionCardProps) {
   return (
-    <article className="group relative grid gap-6 rounded-xl border border-border bg-surface p-5 transition-colors hover:border-primary sm:p-6 lg:grid-cols-[1fr_20rem] lg:gap-10">
+    <article className="group relative grid gap-6 overflow-hidden rounded-xl border border-border bg-surface p-5 lift hover:border-primary sm:p-6 lg:grid-cols-[1fr_20rem] lg:gap-10">
       <div>
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-2xl font-bold">
@@ -27,6 +28,7 @@ export function VersionCard({ version, isLatest }: VersionCardProps) {
               className="after:absolute after:inset-0 after:rounded-xl"
             >
               {version.label}
+              <LinkPending />
             </Link>
           </h2>
           {isLatest && (

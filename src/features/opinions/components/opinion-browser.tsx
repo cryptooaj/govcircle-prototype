@@ -65,7 +65,7 @@ export function OpinionBrowser({
               type="button"
               aria-pressed={status === option}
               onClick={() => setFilters({ ...filters, status: option, page: 1 })}
-              className="min-h-10 rounded-full border border-border bg-surface px-4 text-[15px] font-semibold text-muted transition-colors hover:border-primary hover:text-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary"
+              className="min-h-10 rounded-full border border-border bg-surface px-4 text-[15px] font-semibold text-muted press hover:border-primary hover:text-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary"
             >
               {option ?? 'All'}
             </button>

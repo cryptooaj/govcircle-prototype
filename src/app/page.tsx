@@ -6,7 +6,10 @@ export default async function HomePage() {
   return (
     <>
       <section className="relative overflow-hidden bg-brand text-white">
-        <CircleMark className="pointer-events-none absolute top-1/2 -right-[38%] w-[95%] -translate-y-1/2 text-brand-soft opacity-60 sm:-right-[12%] sm:w-[58%] sm:opacity-100 lg:right-[4%] lg:w-[min(34%,26rem)]" />
+        <CircleMark
+          isRippling
+          className="pointer-events-none absolute top-1/2 -right-[38%] w-[95%] -translate-y-1/2 text-brand-soft opacity-60 sm:-right-[12%] sm:w-[58%] sm:opacity-100 lg:right-[4%] lg:w-[min(34%,26rem)]"
+        />
         <div className="relative mx-auto max-w-7xl px-4 py-14 sm:py-20 lg:px-8">
           <h1 className="max-w-[16ch] text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-6xl">
             The rules you live by, in one place

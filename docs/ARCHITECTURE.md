@@ -22,7 +22,8 @@ src/
     governance/     what the chain says: epoch, delegation, DRep status
     people/         people and their governance roles
     view-mode/      the general and the professional view
-  components/   ui/ holds shared building blocks, charts/ what charts share, layout/ the header, menu and footer
+  components/   ui/ holds shared building blocks, charts/ what charts share, motion/ what moves by script,
+                layout/ the header, menu and footer
   lib/          Code without interface: Cardano encoding, dates, links, security
   config/       Settings such as the navigation
   proxy.ts      Runs before every page and sets the Content-Security-Policy
@@ -52,6 +53,28 @@ Everything that belongs to one constitution lies below its community: `/cardano`
 representatives of the test network. `/` lists the communities and `/profile` is the visitor. Addresses are
 built in `config/routes.ts` only. To open another community, add its constitution versions and set it to open in
 `features/communities/server/listed-communities.ts`.
+
+## Motion
+
+Motion tells the visitor something, or it is left out. Every rule lives in `app/motion.css`, and the parts that need a
+script in `components/motion/`. Read the skill `emil-design-eng` before adding any.
+
+| What happens                         | How it moves                                                                  |
+| ------------------------------------ | ----------------------------------------------------------------------------- |
+| A press                              | `press`: the button gives way a little                                        |
+| A card that is one link              | `lift` under the pointer, and a line along its edge while the page is loading |
+| Another page                         | `PageTransition`: heading first, then the rest, in a third of a second        |
+| Another option in a menu or a switch | `ActiveMark` slides from the old option to the new one                        |
+| A dialog                             | Comes from where it belongs and leaves the same way, a little faster          |
+| A message, a reply, a small panel    | `enter`                                                                       |
+| Data arrives                         | `Skeleton` holds its place, then `fade-in`                                    |
+| A chart is seen for the first time   | `draw-in` or `grow-in`, once                                                  |
+| The first screen, a sent transaction | `ripple-in` and a check that draws itself. Nowhere else                       |
+
+- Only `transform`, `opacity` and colours change, so nothing else on the page shifts.
+- The first page is there at once. Text never waits for motion, and everything can be used while it moves.
+- Long lists, tables, tooltips that follow the pointer, and what a filter changes do not move.
+- With reduced motion things still fade, but nothing moves.
 
 ## Two views
 

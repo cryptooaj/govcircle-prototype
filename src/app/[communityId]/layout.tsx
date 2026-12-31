@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { PageTransition } from '@/components/motion/page-transition';
 import { CommunityNavigation } from '@/features/communities/components/community-navigation';
 import { getOpenCommunity } from '@/features/communities/server/community-repository';
 
@@ -19,7 +20,7 @@ export default async function CommunityLayout({ children, params }: Props) {
   return (
     <>
       <CommunityNavigation community={community} />
-      {children}
+      <PageTransition watch="page">{children}</PageTransition>
     </>
   );
 }

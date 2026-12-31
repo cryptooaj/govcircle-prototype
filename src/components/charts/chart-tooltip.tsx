@@ -32,7 +32,7 @@ export function ChartTooltip({ plot, x, y, height, children }: ChartTooltipProps
       className="pointer-events-none overflow-visible"
     >
       <div
-        className={`w-fit max-w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm leading-snug shadow-lg ${isOnRight ? '' : 'ml-auto'}`}
+        className={`fade-in w-fit max-w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm leading-snug shadow-lg ${isOnRight ? '' : 'ml-auto'}`}
       >
         {children}
       </div>

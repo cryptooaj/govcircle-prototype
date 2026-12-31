@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { LinkPending } from '@/components/motion/link-pending';
 import { Avatar } from '@/components/ui/avatar';
 import { communityRoutes } from '@/config/routes';
 import { RoleBadges } from '@/features/people/components/role-badges';
@@ -14,7 +15,7 @@ const count = (amount: number, noun: string) => `${amount} ${noun}${amount === 1
 export function OpinionCard({ opinion }: { opinion: OpinionSummary }) {
   const { author } = opinion;
   return (
-    <article className="relative rounded-xl border border-border bg-surface p-5 transition-colors hover:border-primary">
+    <article className="relative overflow-hidden rounded-xl border border-border bg-surface p-5 lift hover:border-primary">
       <div className="flex items-start gap-3">
         <Avatar src={author.avatarUrl} size="md" />
         <div className="min-w-0 flex-1">
@@ -25,6 +26,7 @@ export function OpinionCard({ opinion }: { opinion: OpinionSummary }) {
               className="after:absolute after:inset-0 after:rounded-xl"
             >
               {author.username}
+              <LinkPending />
             </Link>
           </h3>
           <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[15px] text-muted">

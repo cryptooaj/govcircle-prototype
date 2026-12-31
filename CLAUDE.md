@@ -24,6 +24,7 @@ Browser tests by area, after `npm run build`:
 - DReps, pools and the committee: `npx playwright test e2e/actors.spec.ts`
 - opinions and comments: `npx playwright test e2e/opinions.spec.ts`
 - constitutions, changes, views, menu: `npx playwright test e2e/navigation.spec.ts`
+- motion: `npx playwright test e2e/motion.spec.ts`
 - security headers and the endpoints: `npx playwright test e2e/security.spec.ts`
 - the look of one page: `npx playwright test e2e/pages.spec.ts -g "/profile fits"`
 

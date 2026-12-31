@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { ActiveMark } from '@/components/motion/active-mark';
+import { LinkPending } from '@/components/motion/link-pending';
 import { communityRoutes } from '@/config/routes';
 
 import type { Community } from '../types';
@@ -33,9 +35,11 @@ export function CommunityNavigation({ community }: { community: Pick<Community, 
                 key={href}
                 href={href}
                 aria-current={isActive ? 'page' : undefined}
-                className="flex min-h-12 items-center border-b-2 border-transparent px-2.5 text-[15px] font-semibold text-muted transition-colors hover:text-foreground aria-[current]:border-primary aria-[current]:text-primary sm:px-3"
+                className="relative flex min-h-12 items-center px-2.5 text-[15px] font-semibold text-muted transition-colors hover:text-foreground aria-[current]:text-primary sm:px-3"
               >
                 {label}
+                <LinkPending />
+                {isActive && <ActiveMark group="community" className="inset-x-0 bottom-0 h-0.5 bg-primary" />}
               </Link>
             );
           })}

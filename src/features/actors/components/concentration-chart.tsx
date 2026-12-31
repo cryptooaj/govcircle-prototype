@@ -81,13 +81,14 @@ export function ConcentrationChart({ noun, shares }: ConcentrationChartProps) {
                 ))}
                 <path
                   d={`M${line} L${plot.right},${plot.bottom} L${plot.left},${plot.bottom} Z`}
-                  className="fill-primary/10"
+                  className="fade-in wait-300 fill-primary/10"
                 />
                 <path
                   d={`M${line}`}
                   strokeWidth={2}
                   strokeLinejoin="round"
-                  className="fill-none stroke-primary"
+                  pathLength={1}
+                  className="draw-in fill-none stroke-primary"
                 />
                 <line
                   x1={xOf(plot, count)}

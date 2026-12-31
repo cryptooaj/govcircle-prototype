@@ -19,15 +19,17 @@ export function VotingBar({ label, result }: { label: string; result: VoteResult
       </div>
       {/* Drawn as SVG, because the Content-Security-Policy does not allow style attributes. */}
       <svg className="h-2.5 w-full rounded-full" aria-hidden="true">
-        {PARTS.map(({ key, className }) => (
-          <rect
-            key={key}
-            x={`${starts[key]}%`}
-            width={`${result[key]}%`}
-            height="100%"
-            className={`stroke-surface stroke-2 ${className}`}
-          />
-        ))}
+        <g className="grow-in">
+          {PARTS.map(({ key, className }) => (
+            <rect
+              key={key}
+              x={`${starts[key]}%`}
+              width={`${result[key]}%`}
+              height="100%"
+              className={`stroke-surface stroke-2 ${className}`}
+            />
+          ))}
+        </g>
       </svg>
     </div>
   );

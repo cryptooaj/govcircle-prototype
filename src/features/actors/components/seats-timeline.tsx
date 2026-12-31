@@ -66,7 +66,7 @@ export function SeatsTimeline({ seats, now }: { seats: Seat[]; now: string }) {
                   width={`${Math.max(served - from, 0.5)}%`}
                   height={HEIGHT}
                   rx={4}
-                  className={seat.isCurrent ? 'fill-role-cc' : 'fill-vote-abstain'}
+                  className={`grow-in ${seat.isCurrent ? 'fill-role-cc' : 'fill-vote-abstain'}`}
                 />
                 {seat.isCurrent && to > today && (
                   <rect
@@ -74,7 +74,7 @@ export function SeatsTimeline({ seats, now }: { seats: Seat[]; now: string }) {
                     width={`${to - today}%`}
                     height={HEIGHT}
                     rx={4}
-                    className="fill-role-cc/30"
+                    className="fade-in wait-300 fill-role-cc/30"
                   />
                 )}
                 <line

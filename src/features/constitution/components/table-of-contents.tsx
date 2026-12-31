@@ -52,7 +52,7 @@ function ContentsList({ parts, activeAnchor, onSelect }: ContentsListProps) {
               )}
             </div>
             {isOpen && (
-              <div className="ml-3 border-l border-border pl-1">
+              <div className="enter ml-3 border-l border-border pl-1">
                 <ContentsList parts={part.children} activeAnchor={activeAnchor} onSelect={onSelect} />
               </div>
             )}

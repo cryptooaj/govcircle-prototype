@@ -152,15 +152,17 @@ export function ParticipationChart({ communityId, group, noun, points }: Partici
             <text x={xOf(plot, REGULAR_SHARE)} y={12} textAnchor="middle" className="fill-muted text-xs">
               Votes regularly: {formatPercent(REGULAR_SHARE)} or more
             </text>
-            {drawn.map(({ id, voted, ada, isMatch }) => (
-              <circle
-                key={id}
-                cx={xOf(plot, voted)}
-                cy={yOf(plot, ada)}
-                r={RADIUS}
-                className={`stroke-surface ${isMatch ? 'fill-primary/75' : 'fill-border'}`}
-              />
-            ))}
+            <g className="fade-in">
+              {drawn.map(({ id, voted, ada, isMatch }) => (
+                <circle
+                  key={id}
+                  cx={xOf(plot, voted)}
+                  cy={yOf(plot, ada)}
+                  r={RADIUS}
+                  className={`stroke-surface ${isMatch ? 'fill-primary/75' : 'fill-border'}`}
+                />
+              ))}
+            </g>
             {active && (
               <circle
                 cx={xOf(plot, active.voted)}

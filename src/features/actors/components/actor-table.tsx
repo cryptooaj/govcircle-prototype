@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { LinkPending } from '@/components/motion/link-pending';
 import { CopyableId } from '@/components/ui/copyable-id';
 import { ShareMeter } from '@/components/ui/share-meter';
 import { type ActorGroup, communityRoutes } from '@/config/routes';
@@ -58,6 +59,7 @@ export function ActorTable({ communityId, group, actors }: ActorTableProps) {
                     className="block truncate font-bold after:absolute after:inset-0"
                   >
                     {actorName(actor)}
+                    <LinkPending />
                   </Link>
                   <span className="flex flex-wrap gap-x-2 text-sm text-muted">
                     {!isDrep && <span>{actor.ticker ?? shorten(actor.id)}</span>}

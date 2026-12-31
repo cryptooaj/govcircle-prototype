@@ -17,7 +17,7 @@ export function CopyableId({ label, value }: { label: string; value: string }) {
       </div>
       <IconButton
         label={isCopied ? 'Copied' : `Copy ${label}`}
-        icon={isCopied ? <Check size={18} className="text-success" /> : <Copy size={18} />}
+        icon={isCopied ? <Check size={18} className="pop-in text-success" /> : <Copy size={18} />}
         onClick={copy}
       />
     </div>

@@ -34,7 +34,7 @@ export function ViewModeOptions({ onChoose }: { onChoose?: () => void }) {
             setViewMode(mode);
             onChoose?.();
           }}
-          className="group flex items-start gap-3 rounded-xl border-2 border-border p-4 text-left transition-colors hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary/5"
+          className="group flex items-start gap-3 rounded-xl border-2 border-border p-4 text-left press hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary/5"
         >
           <Icon size={22} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
           <span className="flex-1">

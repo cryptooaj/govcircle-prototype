@@ -26,7 +26,7 @@ export function GoogleButton() {
         type="button"
         disabled={isLeaving}
         onClick={handleClick}
-        className="inline-flex min-h-11 w-full items-center justify-center gap-3 rounded-lg border border-[#747775] bg-white px-4 text-[15px] font-semibold text-[#1f1f1f] transition-colors hover:bg-[#f2f2f2] disabled:cursor-wait disabled:opacity-60 dark:border-[#8e918f] dark:bg-[#131314] dark:text-[#e3e3e3] dark:hover:bg-[#1f1f20]"
+        className="inline-flex min-h-11 w-full items-center justify-center gap-3 rounded-lg border border-[#747775] bg-white px-4 text-[15px] font-semibold text-[#1f1f1f] press hover:bg-[#f2f2f2] disabled:cursor-wait disabled:opacity-60 dark:border-[#8e918f] dark:bg-[#131314] dark:text-[#e3e3e3] dark:hover:bg-[#1f1f20]"
       >
         <GoogleMark />
         {isLeaving ? 'Opening Google…' : 'Continue with Google'}

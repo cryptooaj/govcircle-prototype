@@ -33,7 +33,7 @@ export function TallyList({ tallies }: { tallies: Tally[] }) {
             aria-hidden="true"
           >
             <rect width={WIDTH} height={HEIGHT} className="fill-border" />
-            <rect width={Math.min(yesPercent, WIDTH)} height={HEIGHT} className="fill-primary" />
+            <rect width={Math.min(yesPercent, WIDTH)} height={HEIGHT} className="grow-in fill-primary" />
             {neededPercent !== null && (
               <rect x={neededPercent} width="0.8" height={HEIGHT} className="fill-foreground" />
             )}
