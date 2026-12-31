@@ -14,6 +14,11 @@ export const KOIOS_URL: Record<CardanoNetwork, string> = {
 
 const TIMEOUT_MS = 15_000;
 
+/** Koios has many servers. Now and then one is slow or fails, and the next one answers. */
+const ATTEMPTS = 2;
+/** One failure loses the whole list, so more is worth it. */
+const LONG_LIST_ATTEMPTS = 3;
+
 /** The most rows that Koios returns at once. */
 const PAGE_SIZE = 1_000;
 /** Koios refuses bodies above 5 KB. That is room for 80 ids of the longest kind. */
@@ -54,8 +59,32 @@ interface KoiosRequest<Row extends z.ZodType> {
   body?: Record<string, string[]>;
   /** Seconds to keep the answer. Left out for personal lookups, which are never stored. */
   revalidate?: number;
-  /** For lookups that are slow and that no page waits for. */
+  /** For lookups that are slow and that no page waits for. They are tried once. */
   timeoutMs?: number;
+}
+
+class KoiosError extends Error {
+  constructor(
+    endpoint: KoiosEndpoint,
+    readonly status: number,
+  ) {
+    super(`Koios answered ${status} for ${endpoint}`);
+  }
+}
+
+/** Not for refusals such as 429: asking again would only prolong them. */
+const isTemporary = (error: unknown) =>
+  error instanceof KoiosError
+    ? error.status >= 500
+    : error instanceof TypeError || (error instanceof DOMException && error.name === 'TimeoutError');
+
+async function withAttempts<Result>(attempts: number, run: () => Promise<Result>): Promise<Result> {
+  try {
+    return await run();
+  } catch (error) {
+    if (attempts <= 1 || !isTemporary(error)) throw error;
+    return withAttempts(attempts - 1, run);
+  }
 }
 
 async function send(
@@ -77,18 +106,28 @@ async function send(
     signal: AbortSignal.timeout(timeoutMs),
     ...(revalidate === undefined ? { cache: 'no-store' } : { next: { revalidate } }),
   });
-  if (!response.ok) throw new Error(`Koios answered ${response.status} for ${endpoint}`);
+  if (!response.ok) throw new KoiosError(endpoint, response.status);
   return response;
 }
 
-/** Calls Koios, a public Cardano API, and checks the shape of what comes back. */
-export async function queryKoios<Row extends z.ZodType>({
+async function readRows<Row extends z.ZodType>({
   row,
   ...request
 }: KoiosRequest<Row>): Promise<z.infer<Row>[]> {
   const response = await send(request);
   return z.array(row).parse(await response.json());
 }
+
+/** Calls Koios, a public Cardano API, and checks the shape of what comes back. */
+export const queryKoios = <Row extends z.ZodType>(request: KoiosRequest<Row>): Promise<z.infer<Row>[]> =>
+  withAttempts(request.timeoutMs ? 1 : ATTEMPTS, () => readRows(request));
+
+/** For the many requests of a long list. Every attempt waits in line. */
+const askForLongList = <Result>(run: () => Promise<Result>): Promise<Result> =>
+  withAttempts(LONG_LIST_ATTEMPTS, async () => {
+    await paceLongList();
+    return run();
+  });
 
 interface KoiosListRequest<Row extends z.ZodType> extends Omit<KoiosRequest<Row>, 'body' | 'params'> {
   /** Must name a complete order. Otherwise rows can be missed between two pages. */
@@ -105,23 +144,25 @@ export async function queryAllKoios<Row extends z.ZodType>({
   params,
   ...request
 }: KoiosListRequest<Row>): Promise<z.infer<Row>[]> {
-  await paceLongList();
-  const counted = await send({ ...request, params: { ...params, limit: '1' } }, { prefer: 'count=exact' });
+  const counted = await askForLongList(() =>
+    send({ ...request, params: { ...params, limit: '1' } }, { prefer: 'count=exact' }),
+  );
   const total = Number(counted.headers.get('content-range')?.split('/')[1]);
   if (!Number.isInteger(total)) throw new Error(`Koios did not count ${request.endpoint}`);
 
   const offsets = Array.from({ length: Math.ceil(total / PAGE_SIZE) }, (_, page) => page * PAGE_SIZE);
-  const pages = await mapConcurrently(offsets, PARALLEL_REQUESTS, async (offset) => {
-    await paceLongList();
+  const pages = await mapConcurrently(offsets, PARALLEL_REQUESTS, (offset) => {
     // The last page asks for exactly the rows that exist, so its address changes when rows are added.
     const limit = Math.min(PAGE_SIZE, total - offset);
     const isFinal = isAppendOnly && limit === PAGE_SIZE;
-    return queryKoios({
-      ...request,
-      row,
-      params: { ...params, offset: String(offset), limit: String(limit) },
-      revalidate: isFinal ? FULL_PAGE_CACHE_SECONDS : request.revalidate,
-    });
+    return askForLongList(() =>
+      readRows({
+        ...request,
+        row,
+        params: { ...params, offset: String(offset), limit: String(limit) },
+        revalidate: isFinal ? FULL_PAGE_CACHE_SECONDS : request.revalidate,
+      }),
+    );
   });
   return pages.flat();
 }
@@ -135,9 +176,8 @@ export async function queryKoiosByIds<Row extends z.ZodType>({
   const groups = Array.from({ length: Math.ceil(ids.length / IDS_PER_REQUEST) }, (_, index) =>
     ids.slice(index * IDS_PER_REQUEST, (index + 1) * IDS_PER_REQUEST),
   );
-  const answers = await mapConcurrently(groups, PARALLEL_REQUESTS, async (group) => {
-    await paceLongList();
-    return queryKoios({ ...request, body: { [idField]: group } });
-  });
+  const answers = await mapConcurrently(groups, PARALLEL_REQUESTS, (group) =>
+    askForLongList(() => readRows({ ...request, body: { [idField]: group } })),
+  );
   return answers.flat();
 }
