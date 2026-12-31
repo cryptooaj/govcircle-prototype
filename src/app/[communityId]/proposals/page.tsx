@@ -3,10 +3,11 @@ import { Suspense } from 'react';
 
 import { PageContainer } from '@/components/ui/page-container';
 import { PageHeader } from '@/components/ui/page-header';
-import { NetworkSwitch } from '@/features/voting/components/network-switch';
+import { communityRoutes } from '@/config/routes';
+import { NetworkSwitch } from '@/features/governance/components/network-switch';
+import { networkFromParam } from '@/features/governance/lib/network-param';
 import { PracticeNotice } from '@/features/voting/components/practice-notice';
 import { ProposalList } from '@/features/voting/components/proposal-list';
-import { networkFromParam } from '@/features/voting/lib/network-param';
 
 export const metadata: Metadata = { title: 'Proposals' };
 
@@ -16,7 +17,7 @@ export default async function ProposalsPage({ params, searchParams }: PageProps<
   return (
     <PageContainer>
       <PageHeader title="Proposals" description="What Cardano is deciding now. Read, then vote.">
-        <NetworkSwitch communityId={communityId} network={network} />
+        <NetworkSwitch current={network} hrefOf={communityRoutes(communityId).proposals} />
       </PageHeader>
       <div className="space-y-5">
         {network === 'preprod' && <PracticeNotice />}

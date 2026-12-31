@@ -24,6 +24,7 @@ const layerZones = [
       'profile',
       'governance',
       'voting',
+      'delegation',
       'actors',
     ].map((name) => `${FEATURES}/${name}`),
   },
@@ -37,18 +38,19 @@ const layerZones = [
       'profile',
       'governance',
       'voting',
+      'delegation',
       'actors',
     ].map((name) => `${FEATURES}/${name}`),
   },
   {
     target: [`${FEATURES}/constitution`, `${FEATURES}/governance`],
-    from: ['amendments', 'opinions', 'wallet', 'profile', 'voting', 'actors'].map(
+    from: ['amendments', 'opinions', 'wallet', 'profile', 'voting', 'delegation', 'actors'].map(
       (name) => `${FEATURES}/${name}`,
     ),
   },
   {
     target: `${FEATURES}/wallet`,
-    from: ['constitution', 'amendments', 'opinions', 'profile', 'voting', 'actors'].map(
+    from: ['constitution', 'amendments', 'opinions', 'profile', 'voting', 'delegation', 'actors'].map(
       (name) => `${FEATURES}/${name}`,
     ),
   },
@@ -58,11 +60,19 @@ const layerZones = [
   },
   {
     target: `${FEATURES}/amendments`,
-    from: ['opinions', 'wallet', 'profile', 'voting', 'actors'].map((name) => `${FEATURES}/${name}`),
+    from: ['opinions', 'wallet', 'profile', 'voting', 'delegation', 'actors'].map(
+      (name) => `${FEATURES}/${name}`,
+    ),
   },
   {
     target: `${FEATURES}/voting`,
     from: ['constitution', 'amendments', 'opinions', 'profile', 'actors'].map(
+      (name) => `${FEATURES}/${name}`,
+    ),
+  },
+  {
+    target: `${FEATURES}/delegation`,
+    from: ['constitution', 'amendments', 'opinions', 'profile', 'voting', 'actors'].map(
       (name) => `${FEATURES}/${name}`,
     ),
   },
@@ -72,7 +82,7 @@ const layerZones = [
   },
   {
     target: `${FEATURES}/opinions`,
-    from: ['voting', 'actors'].map((name) => `${FEATURES}/${name}`),
+    from: ['voting', 'delegation', 'actors'].map((name) => `${FEATURES}/${name}`),
   },
 ];
 

@@ -24,22 +24,37 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 it('combines the account and the DRep lookup', async () => {
-  koios.mockImplementation(async (url: string) =>
-    Response.json(
-      url.endsWith('account_info')
-        ? [{ status: 'registered', delegated_drep: DREP, total_balance: '1' }]
+  koios.mockImplementation(async (url: string) => {
+    if (url.endsWith('account_info')) {
+      return Response.json([{ status: 'registered', delegated_drep: DREP, total_balance: '1' }]);
+    }
+    return Response.json(
+      url.includes('drep_metadata')
+        ? [{ drep_id: DREP, is_valid: true, name: { '@value': 'Anna Example' }, hidden: null }]
         : [{ drep_status: 'registered', active: true, amount: '45000000000000000' }],
-    ),
-  );
+    );
+  });
   const response = await post({ network: 'mainnet', stakeAddress: STAKE, drepId: DREP });
   expect(response.headers.get('cache-control')).toBe('no-store');
   expect(await response.json()).toEqual({
     isStakeRegistered: true,
     delegatedDrep: DREP,
+    delegatedDrepName: 'Anna Example',
     isDrepRegistered: true,
     isDrepActive: true,
     drepVotingPower: '45000000000000000',
   });
+});
+
+it('answers without a name when only the name is missing', async () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  koios.mockImplementation(async (url: string) =>
+    url.endsWith('account_info')
+      ? Response.json([{ status: 'registered', delegated_drep: DREP }])
+      : new Response('', { status: 429 }),
+  );
+  const response = await post({ network: 'mainnet', stakeAddress: STAKE, drepId: null });
+  expect(await response.json()).toMatchObject({ delegatedDrep: DREP, delegatedDrepName: null });
 });
 
 it('treats an unknown stake address as not registered', async () => {

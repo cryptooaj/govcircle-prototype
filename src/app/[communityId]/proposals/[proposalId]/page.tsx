@@ -4,10 +4,10 @@ import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { PageContainer } from '@/components/ui/page-container';
 import { communityRoutes } from '@/config/routes';
+import { networkFromParam } from '@/features/governance/lib/network-param';
 import { PracticeNotice } from '@/features/voting/components/practice-notice';
 import { ProposalDetail } from '@/features/voting/components/proposal-detail';
 import { VotePanel } from '@/features/voting/components/vote-panel';
-import { networkFromParam } from '@/features/voting/lib/network-param';
 import { getProposal } from '@/features/voting/server/proposal-repository';
 
 type Props = PageProps<'/[communityId]/proposals/[proposalId]'>;

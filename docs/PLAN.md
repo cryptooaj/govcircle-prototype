@@ -77,11 +77,18 @@ their DRep voted, pools and the committee get commands for their offline keys.
 The owner votes once with a real wallet on preprod. After that and an explicit yes, add `mainnet` in
 `features/voting/lib/voting-networks.ts`.
 
-### 8a. Delegation: `next`
+### 8a. Delegation: `done` on preprod, mainnet `waiting`
 
-Skills: `governance-guide`, `connect-wallet`. A list of DReps with their record, and delegating to one inside the site.
-The list and the records are done, see phase 9. What is missing is delegating. Preprod first. Every transaction shows what it does and costs before the wallet opens. Then registering as a DRep, and
-a published reason with a vote (CIP-100), which needs a place to host the text.
+ADA holders choose a DRep, abstain or no confidence at `/cardano/delegation`. The dialog shows the exact fee and deposit
+before the wallet opens, and the profile follows until the chain shows the new choice.
+
+The owner delegates once with a real wallet on preprod, best with a new account too, because that one pays the deposit.
+After that and an explicit yes, add `mainnet` in `features/delegation/lib/delegation-networks.ts`. The button on the page
+of every DRep then replaces the link to GovTool.
+
+### 8b. More for DReps: `open`
+
+Registering as a DRep, and a published reason with a vote (CIP-100), which needs a place to host the text.
 
 ### 9. Actors: `done`
 
@@ -96,21 +103,21 @@ Circle, Treasury, Analytics. Pick the next one.
 
 The owner accepted all of these. Voting came first.
 
-| #   | Feature                                                                    | State                   |
-| --- | -------------------------------------------------------------------------- | ----------------------- |
-| 1   | Discussion on every clause                                                 | needs the backend       |
-| 2   | Which clauses a real proposal touches                                      | open                    |
-| 3   | Support for an amendment, shown separately for DReps, SPOs and ADA holders | needs the backend       |
-| 4   | A plain summary of each clause and change, with a link to the original     | open                    |
-| 5   | Live proposals with deadline and results                                   | done                    |
-| 6   | Reasons of DReps and the committee side by side                            | open                    |
-| 7   | Record of each DRep                                                        | done                    |
-| 8   | Find a DRep who thinks like you, with a few questions                      | open                    |
-| 9   | Notifications                                                              | needs the backend       |
-| 10  | Voting and delegation inside the site                                      | voting done, 8a is next |
-| 11  | Turn a popular amendment into a proposal on chain                          | open                    |
-| 12  | Compare constitutions by topic                                             | open                    |
-| 13  | Track what the treasury spends                                             | open                    |
+| #   | Feature                                                                    | State             |
+| --- | -------------------------------------------------------------------------- | ----------------- |
+| 1   | Discussion on every clause                                                 | needs the backend |
+| 2   | Which clauses a real proposal touches                                      | open              |
+| 3   | Support for an amendment, shown separately for DReps, SPOs and ADA holders | needs the backend |
+| 4   | A plain summary of each clause and change, with a link to the original     | open              |
+| 5   | Live proposals with deadline and results                                   | done              |
+| 6   | Reasons of DReps and the committee side by side                            | open              |
+| 7   | Record of each DRep                                                        | done              |
+| 8   | Find a DRep who thinks like you, with a few questions                      | open              |
+| 9   | Notifications                                                              | needs the backend |
+| 10  | Voting and delegation inside the site                                      | done on preprod   |
+| 11  | Turn a popular amendment into a proposal on chain                          | open              |
+| 12  | Compare constitutions by topic                                             | open              |
+| 13  | Track what the treasury spends                                             | open              |
 
 ## Decisions
 
@@ -140,5 +147,6 @@ The owner accepted all of these. Voting came first.
 - Added the list of constitutions, the two views and the profile. The page `/wallet` became `/profile`, and Cardano's
   pages moved below `/cardano`.
 - Added open proposals and voting on preprod. Votes on mainnet stay off until one real wallet has voted on preprod.
+- Added choosing a representative on preprod. Votes and delegations now share one builder and one dialog.
 - Added the actors. Koios calls every change of a pool a registration, so the start of a pool is worked out from who had
   voting power when governance began. Before that, far too many pools seemed to vote regularly.

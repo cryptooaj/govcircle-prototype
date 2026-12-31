@@ -15,6 +15,7 @@ src/
     opinions/       opinions, events, comments
     actors/         DReps, pools and the committee: lists, records, charts
     voting/         open proposals, results and casting a vote
+    delegation/     choosing who votes for you
     profile/        one person: name, picture, proven accounts and roles
     wallet/         CIP-30 connection and account
     governance/     what the chain says: epoch, delegation, DRep status
@@ -28,7 +29,7 @@ e2e/            Browser tests
 ```
 
 Imports go one way: `app` → `features` → `components`, `lib`, `config`. Features may use each other in
-this order only: `opinions` → `profile` → `wallet`, `actors` → `voting` → `wallet`, `amendments` → `constitution`, `governance`, `communities` →
+this order only: `opinions` → `profile` → `delegation` → `wallet`, `actors` → `voting` → `wallet`, `actors` → `delegation`, `amendments` → `constitution`, `governance`, `communities` →
 `people` → `view-mode`.
 ESLint (`import/no-restricted-paths`) rejects anything else.
 
@@ -46,8 +47,8 @@ Inside a feature:
 
 Everything that belongs to one constitution lies below its community: `/cardano`, `/cardano/constitution/2.3`,
 `/cardano/changes`, `/cardano/proposals`, `/cardano/actors/dreps`, `/cardano/opinions`. The lists of actors are `dreps`,
-`pools` and `committee`, and what a visitor searches, filters and sorts by is in the address too. `?network=preprod` shows the proposals of the test
-network. `/` lists the communities and `/profile` is the visitor. Addresses are
+`pools` and `committee`, and what a visitor searches, filters and sorts by is in the address too. `?network=preprod` shows the proposals and the
+representatives of the test network. `/` lists the communities and `/profile` is the visitor. Addresses are
 built in `config/routes.ts` only. To open another community, add its constitution versions and set it to open in
 `features/communities/server/listed-communities.ts`.
 
@@ -106,17 +107,31 @@ stranger's server who is looking.
 Charts are plain SVG. They follow the theme's tokens, work with a mouse, a finger and the keyboard, never rely on colour
 alone, and the same numbers are in a list on the page.
 
-## Voting
+## Transactions
 
-1. The visitor picks a vote, and the dialog says what it does and costs.
-2. The wallet gives a few unspent outputs, and `POST /api/vote-transactions` builds a transaction from them. It checks
-   that the network is allowed, the proposal is open and the DRep is registered.
-3. The transaction casts one vote, pays the fee and returns the rest to the visitor's own address. It expires after
-   two hours. A unit test reads it back and checks that it holds nothing else.
-4. The wallet shows it, signs it and sends it. GovCircle never holds a key.
+GovCircle prepares two: a vote, and a delegation, which says who votes with an account's ADA. Both work the same way.
 
-`features/voting/lib/voting-networks.ts` lists where this works: only preprod until the owner opens mainnet. Pools and
-the committee vote with keys that are not in a browser wallet, so they get commands for `cardano-cli`.
+1. The visitor picks a vote or a representative. `features/wallet/components/transaction-dialog.tsx` opens and says
+   what it does.
+2. The wallet gives a few unspent outputs, and `POST /api/vote-transactions` or `POST /api/delegation-transactions`
+   builds a transaction from them. They check that the network is allowed, the DRep is registered and the proposal is
+   open.
+3. The transaction holds that one thing, pays the fee and returns the rest to the visitor's own address. It expires after
+   two hours. Unit tests read it back and check that it holds nothing else.
+4. The dialog shows the exact fee, and the deposit when the network does not know the account yet. Only then can the
+   visitor open the wallet.
+5. The wallet shows the transaction, signs it and sends it. GovCircle never holds a key.
+
+`features/governance/server/wallet-transaction.ts` holds what both share. After a delegation, the page asks the chain
+every 20 seconds until it shows the new choice.
+
+`features/voting/lib/voting-networks.ts` and `features/delegation/lib/delegation-networks.ts` list where this works: only
+preprod until the owner opens mainnet. Each has its own list, so that one can open before the other. The representatives of
+preprod are on `/cardano/delegation?network=preprod`, because the actors area shows mainnet.
+
+Pools and the committee vote with keys that are not in a browser wallet, so they get commands for `cardano-cli`.
+
+## The profile
 
 Linked accounts, proven roles and the picture live in `features/profile/components/profile-provider.tsx` until the tab
 is reloaded. The display name is in the browser's local storage.
@@ -149,8 +164,8 @@ Every change follows these rules.
 4. **No raw HTML.** `dangerouslySetInnerHTML` is used once, for the theme script, which holds no data.
 5. **Secrets stay on the server** in environment variables. Nothing secret starts with `NEXT_PUBLIC_`, and
    nothing secret is committed.
-6. **The wallet signs, never GovCircle.** It never asks for a recovery phrase or a secret key. The only transaction it
-   prepares is a vote, see "Voting". Another kind needs the owner's decision and a test that reads it back. The text that
+6. **The wallet signs, never GovCircle.** It never asks for a recovery phrase or a secret key. It prepares only votes
+   and delegations, see "Transactions". Another kind needs the owner's decision and a test that reads it back. The text that
    proves ownership is built in `features/profile/lib/ownership-message.ts`, names the profile
    it is for and expires. The server builds it again, checks the signature, the key and the chain, and stores nothing.
 7. **An address is not a login.** The connected address comes from the browser and can be faked. The backend must

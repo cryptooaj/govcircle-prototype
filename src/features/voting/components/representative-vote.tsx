@@ -1,7 +1,12 @@
 'use client';
 
 import { ButtonLink } from '@/components/ui/button';
-import { PROFILE_ROUTE } from '@/config/routes';
+import { CARDANO_ROUTES } from '@/config/routes';
+import {
+  ALWAYS_ABSTAIN,
+  ALWAYS_NO_CONFIDENCE,
+  isStandingChoice,
+} from '@/features/governance/lib/standing-choices';
 
 import { useDrepVote } from '../hooks/use-drep-vote';
 import type { VoteChoice } from '../types';
@@ -22,18 +27,18 @@ interface RepresentativeVoteProps {
 
 /** For visitors who are not DReps: how their ADA votes on this proposal. */
 export function RepresentativeVote({ proposal, drepId }: RepresentativeVoteProps) {
-  if (drepId?.startsWith('drep1')) return <DelegatedVote proposal={proposal} drepId={drepId} />;
+  if (drepId !== null && !isStandingChoice(drepId))
+    return <DelegatedVote proposal={proposal} drepId={drepId} />;
   return (
     <>
       <p className="mb-4 text-muted">
-        {drepId === 'drep_always_abstain' &&
-          'Your ADA stays out of every vote, because you chose to abstain.'}
-        {drepId === 'drep_always_no_confidence' &&
+        {drepId === ALWAYS_ABSTAIN && 'Your ADA stays out of every vote, because you chose to abstain.'}
+        {drepId === ALWAYS_NO_CONFIDENCE &&
           'Your ADA counts as no confidence, so it votes no on almost everything.'}
         {drepId === null &&
           'Nobody votes with your ADA yet. Choose a representative, and your ADA counts in every vote.'}
       </p>
-      <ButtonLink href={PROFILE_ROUTE} variant="secondary">
+      <ButtonLink href={CARDANO_ROUTES.delegation(proposal.network)} variant="secondary">
         {drepId === null ? 'Choose who votes for you' : 'Change who votes for you'}
       </ButtonLink>
     </>
@@ -53,8 +58,8 @@ function DelegatedVote({ proposal, drepId }: { proposal: VotedProposal; drepId: 
             : 'Your representative has not voted on this.')}
       </p>
       <p className="mt-1 mb-4 text-muted">They vote with your ADA. You can choose another one at any time.</p>
-      <ButtonLink href={PROFILE_ROUTE} variant="secondary">
-        See who votes for you
+      <ButtonLink href={CARDANO_ROUTES.delegation(proposal.network)} variant="secondary">
+        Change who votes for you
       </ButtonLink>
     </div>
   );

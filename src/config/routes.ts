@@ -25,6 +25,7 @@ export function communityRoutes(communityId: string) {
     proposals: (network: CardanoNetwork = 'mainnet') => at(`proposals${networkQuery(network)}`),
     proposal: (proposalId: string, network: CardanoNetwork) =>
       at(`proposals/${proposalId}${networkQuery(network)}`),
+    delegation: (network: CardanoNetwork = 'mainnet') => at(`delegation${networkQuery(network)}`),
     actors: at('actors'),
     actorGroup: (group: ActorGroup, query = '') => at(`actors/${group}${query}`),
     actor: (group: ActorGroup, actorId: string) => at(`actors/${group}/${actorId}`),
@@ -33,3 +34,6 @@ export function communityRoutes(communityId: string) {
     opinion: (opinionId: string) => at(`opinions/${opinionId}`),
   };
 }
+
+/** For pages outside a community that speak of the visitor's wallet, which is always a Cardano wallet. */
+export const CARDANO_ROUTES = communityRoutes('cardano');

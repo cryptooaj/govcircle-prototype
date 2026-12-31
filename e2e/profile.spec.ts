@@ -18,7 +18,7 @@ test('connects, survives a refusal and a reload, and disconnects', async ({ page
   await page.getByRole('dialog').getByRole('button', { name: 'Lace' }).click();
 
   await expect(page.getByText('9,876.54')).toBeVisible();
-  await expect(page.getByText('You are represented by a DRep')).toBeVisible();
+  await expect(page.getByText('Anna Example votes for you')).toBeVisible();
   await expect(page.getByText('Delegated representative')).toBeVisible();
 
   await page.getByLabel('Display name').fill('Sara');

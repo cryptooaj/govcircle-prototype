@@ -4,7 +4,7 @@ import { unstable_cache } from 'next/cache';
 import { z } from 'zod';
 
 import { documentText } from '@/features/governance/server/anchored-document';
-import { getChainTime } from '@/features/governance/server/governance-service';
+import { DREP_NAME_FIELDS, drepNameRow, getChainTime } from '@/features/governance/server/governance-service';
 import {
   KOIOS_URL,
   queryAllKoios,
@@ -33,11 +33,6 @@ const lovelace = z
   .nullable()
   .transform((amount) => amount ?? '0');
 
-const flag = z
-  .union([z.boolean(), z.object({ '@value': z.boolean() }).transform((value) => value['@value'])])
-  .nullable()
-  .catch(null);
-
 type ActorBase = Omit<ActorSummary, 'eligible' | 'voted' | 'cast' | 'explained'>;
 
 /** Adds to each actor how they voted. */
@@ -59,12 +54,6 @@ const drepInfoRow = z.object({
   active: z.boolean(),
   amount: lovelace,
   live_delegator_count: z.int().nullable(),
-});
-const drepNameRow = z.object({
-  drep_id: z.string(),
-  is_valid: z.boolean().nullable(),
-  name: documentText,
-  hidden: flag,
 });
 const registrationRow = z.object({ drep_id: z.string(), block_time: z.int() });
 
@@ -93,9 +82,7 @@ async function getDreps(): Promise<ActorBase[]> {
       endpoint: 'drep_metadata',
       idField: '_drep_ids',
       ids,
-      params: {
-        select: 'drep_id,is_valid,name:meta_json->body->givenName,hidden:meta_json->body->doNotList',
-      },
+      params: DREP_NAME_FIELDS,
       row: drepNameRow,
     }),
   ]);

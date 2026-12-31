@@ -176,6 +176,7 @@ const ENDPOINTS: Record<string, (query: URLSearchParams) => object[]> = {
       ],
     },
   ],
+  account_info: () => [{ status: 'registered', delegated_drep: null }],
   drep_info: () =>
     [ACTOR_IDS.anna, ACTOR_IDS.ben].map((drep_id, index) => ({
       drep_id,

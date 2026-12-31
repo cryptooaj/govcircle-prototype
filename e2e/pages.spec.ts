@@ -22,6 +22,8 @@ const PAGES = [
   ['/cardano/opinions', 'Opinions'],
   ['/cardano/opinions/op-201', 'Haruto Arai'],
   ['/cardano/opinions/new', 'Connect to write an opinion'],
+  ['/cardano/delegation', 'Choose who votes for you'],
+  ['/cardano/delegation?network=preprod', 'Choose who votes for you'],
   ['/profile', 'Your profile'],
 ] as const;
 

@@ -4,8 +4,10 @@ import { z } from 'zod';
 
 import type { CardanoNetwork } from '@/lib/cardano/addresses';
 
+import { isStandingChoice } from '../lib/standing-choices';
 import type { GovernanceStatus, GovernanceStatusRequest } from '../types';
 
+import { documentText } from './anchored-document';
 import { queryKoios } from './koios-client';
 
 const EPOCH_CACHE_SECONDS = 300;
@@ -16,6 +18,21 @@ const drepRow = z.object({
   drep_status: z.string(),
   active: z.boolean(),
   amount: z.string().regex(/^\d+$/).nullable(),
+});
+
+/** What a DRep says about itself, as far as a list needs it. */
+export const DREP_NAME_FIELDS = {
+  select: 'drep_id,is_valid,name:meta_json->body->givenName,hidden:meta_json->body->doNotList',
+};
+export const drepNameRow = z.object({
+  drep_id: z.string(),
+  is_valid: z.boolean().nullable(),
+  name: documentText,
+  /** They asked not to be listed. */
+  hidden: z
+    .union([z.boolean(), z.object({ '@value': z.boolean() }).transform((value) => value['@value'])])
+    .nullable()
+    .catch(null),
 });
 
 const poolRow = z.object({ pool_status: z.string().nullable() });
@@ -55,21 +72,52 @@ export async function getCurrentEpoch(): Promise<number | null> {
   }
 }
 
-export async function getGovernanceStatus(request: GovernanceStatusRequest): Promise<GovernanceStatus> {
-  const { network, stakeAddress, drepId } = request;
-  const [[account], [drep]] = await Promise.all([
-    queryKoios({
-      network,
-      endpoint: 'account_info',
-      row: accountRow,
-      body: { _stake_addresses: [stakeAddress] },
-    }),
-    drepId ? queryKoios({ network, endpoint: 'drep_info', row: drepRow, body: { _drep_ids: [drepId] } }) : [],
-  ]);
-  const isDrepRegistered = drep?.drep_status === 'registered';
+async function getAccount(network: CardanoNetwork, stakeAddress: string) {
+  const [account] = await queryKoios({
+    network,
+    endpoint: 'account_info',
+    row: accountRow,
+    body: { _stake_addresses: [stakeAddress] },
+  });
   return {
     isStakeRegistered: account?.status === 'registered',
     delegatedDrep: account?.delegated_drep ?? null,
+  };
+}
+
+/** Tells whether the network already holds the deposit of this stake address. */
+export const isStakeRegistered = async (network: CardanoNetwork, stakeAddress: string): Promise<boolean> =>
+  (await getAccount(network, stakeAddress)).isStakeRegistered;
+
+/** Null when the DRep published no name, or when Koios does not answer: a name is a detail. */
+async function getDrepName(network: CardanoNetwork, drepId: string): Promise<string | null> {
+  try {
+    const [drep] = await queryKoios({
+      network,
+      endpoint: 'drep_metadata',
+      params: DREP_NAME_FIELDS,
+      row: drepNameRow,
+      body: { _drep_ids: [drepId] },
+    });
+    return drep?.is_valid ? drep.name : null;
+  } catch (error) {
+    console.warn('The name of a DRep is unavailable', error);
+    return null;
+  }
+}
+
+export async function getGovernanceStatus(request: GovernanceStatusRequest): Promise<GovernanceStatus> {
+  const { network, stakeAddress, drepId } = request;
+  const [account, [drep]] = await Promise.all([
+    getAccount(network, stakeAddress),
+    drepId ? queryKoios({ network, endpoint: 'drep_info', row: drepRow, body: { _drep_ids: [drepId] } }) : [],
+  ]);
+  const { delegatedDrep } = account;
+  const hasRepresentative = delegatedDrep !== null && !isStandingChoice(delegatedDrep);
+  const isDrepRegistered = drep?.drep_status === 'registered';
+  return {
+    ...account,
+    delegatedDrepName: hasRepresentative ? await getDrepName(network, delegatedDrep) : null,
     isDrepRegistered,
     isDrepActive: isDrepRegistered && drep.active,
     drepVotingPower: drep?.amount ?? '0',

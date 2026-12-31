@@ -78,10 +78,27 @@ export function isControlledBy(id: string, publicKey: Uint8Array): boolean {
   return keyHash !== null && bytesToHex(keyHash) === bytesToHex(hashKey(publicKey));
 }
 
+/** The key hash in a stake address, or null when a script and not a key controls it. */
+export const stakeKeyHash = (stakeAddress: string): Uint8Array | null =>
+  stakeAddress.startsWith('stake') ? readKeyHash(stakeAddress) : null;
+
+export interface DrepCredential {
+  kind: 'key' | 'script';
+  hash: Uint8Array;
+}
+
+/** Who controls a CIP-129 DRep id. Null when the id is not valid. */
+export function drepCredential(drepId: string): DrepCredential | null {
+  const bytes = readBech32(drepId, 'drep', 29);
+  if (bytes?.[0] === 0x22) return { kind: 'key', hash: bytes.slice(1) };
+  if (bytes?.[0] === 0x23) return { kind: 'script', hash: bytes.slice(1) };
+  return null;
+}
+
 /** The key hash in a CIP-129 DRep id, or null when a script and not a key controls it. */
 export function drepKeyHash(drepId: string): Uint8Array | null {
-  const bytes = readBech32(drepId, 'drep', 29);
-  return bytes?.[0] === 0x22 ? bytes.slice(1) : null;
+  const credential = drepCredential(drepId);
+  return credential?.kind === 'key' ? credential.hash : null;
 }
 
 /** Checks a CIP-129 id of a governance action: the hash of a transaction and an index of one byte. */

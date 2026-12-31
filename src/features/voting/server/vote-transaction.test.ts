@@ -1,51 +1,26 @@
-import type { Address } from '@emurgo/cardano-serialization-lib-nodejs';
-import {
-  BaseAddress,
-  BigNum,
-  Credential,
-  FixedTransaction,
-  PrivateKey,
-  TransactionHash,
-  TransactionInput,
-  TransactionOutput,
-  TransactionUnspentOutput,
-  Value,
-} from '@emurgo/cardano-serialization-lib-nodejs';
+import { PrivateKey } from '@emurgo/cardano-serialization-lib-nodejs';
 import { describe, expect, it } from 'vitest';
 
+import {
+  addressOn,
+  EXTRAS,
+  minimumFee,
+  paymentKey,
+  readTransaction,
+  RULES,
+  TEST_ADDRESS,
+  utxo,
+} from '@/features/governance/server/test-wallet';
+import { NotEnoughAdaError } from '@/features/governance/server/wallet-transaction';
 import { drepIdFromPublicKey } from '@/lib/cardano/addresses';
 
 import type { VoteChoice } from '../types';
 
-import { buildVoteTransaction, type FeeRules, NotEnoughAdaError } from './vote-transaction';
+import { buildVoteTransaction } from './vote-transaction';
 
-const paymentKey = PrivateKey.generate_ed25519();
-const stakeKey = PrivateKey.generate_ed25519();
 const drepKey = PrivateKey.generate_ed25519();
 
-const credential = (key: PrivateKey) => Credential.from_keyhash(key.to_public().hash());
-const addressOn = (networkId: number) =>
-  BaseAddress.new(networkId, credential(paymentKey), credential(stakeKey)).to_address();
-const TEST_ADDRESS = addressOn(0);
-
-/** The rules of preprod in December 2026. */
-const RULES: FeeRules = {
-  min_fee_a: 44,
-  min_fee_b: 155_381,
-  max_tx_size: 16_384,
-  max_val_size: 5_000,
-  coins_per_utxo_size: '4310',
-  key_deposit: '2000000',
-  pool_deposit: '500000000',
-};
-
 const PROPOSAL_HASH = '78ecd63f9bd8f5ba696186374176514eecde6ef9a72d2912f352a93d03a02eef';
-
-const utxo = (lovelace: number, index = 0, address: Address = TEST_ADDRESS) =>
-  TransactionUnspentOutput.new(
-    TransactionInput.new(TransactionHash.from_hex('ab'.repeat(32)), index),
-    TransactionOutput.new(address, Value.new(BigNum.from_str(String(lovelace)))),
-  ).to_hex();
 
 const build = (utxos: string[], vote: VoteChoice = 'Yes') =>
   buildVoteTransaction({
@@ -62,10 +37,8 @@ const build = (utxos: string[], vote: VoteChoice = 'Yes') =>
 
 describe('buildVoteTransaction', () => {
   it.each(['Yes', 'No', 'Abstain'] as const)('casts the vote %s and does nothing else', (vote) => {
-    const { body, fee } = build([utxo(3_000_000), utxo(9_000_000, 1)], vote);
-    const transaction = FixedTransaction.from_hex(`84${body}a0f5f6`).body();
-
-    const content = transaction.to_js_value();
+    const { body, fee, deposit } = build([utxo(3_000_000), utxo(9_000_000, 1)], vote);
+    const content = readTransaction(body).body().to_js_value();
     const votes = content.voting_procedures!;
     expect(votes).toHaveLength(1);
     expect(votes[0]!.voter).toEqual({ DRep: { Key: drepKey.to_public().hash().to_hex() } });
@@ -75,18 +48,11 @@ describe('buildVoteTransaction', () => {
         voting_procedure: { vote, anchor: null },
       },
     ]);
-
-    for (const extra of [
-      'certs',
-      'withdrawals',
-      'mint',
-      'voting_proposals',
-      'donation',
-      'collateral',
-    ] as const) {
+    for (const extra of EXTRAS.filter((name) => name !== 'voting_procedures')) {
       expect(content[extra] ?? null, extra).toBeNull();
     }
     expect(content.ttl).toBe('1000');
+    expect(deposit).toBe('0');
 
     // Everything but the fee goes back to the visitor.
     const spent = content.inputs.reduce((sum, { index }) => sum + (index === 0 ? 3_000_000 : 9_000_000), 0);
@@ -97,10 +63,7 @@ describe('buildVoteTransaction', () => {
 
   it('pays a fee that covers the signatures of the wallet and the DRep', () => {
     const { body, fee } = build([utxo(3_000_000)]);
-    const transaction = FixedTransaction.from_hex(`84${body}a0f5f6`);
-    transaction.sign_and_add_vkey_signature(paymentKey);
-    transaction.sign_and_add_vkey_signature(drepKey);
-    const minimum = transaction.to_bytes().length * RULES.min_fee_a + RULES.min_fee_b;
+    const minimum = minimumFee(body, [paymentKey, drepKey]);
     expect(Number(fee)).toBeGreaterThanOrEqual(minimum);
     expect(Number(fee)).toBeLessThan(minimum + 5_000);
   });

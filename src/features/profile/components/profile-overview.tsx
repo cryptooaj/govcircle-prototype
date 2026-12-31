@@ -8,10 +8,10 @@ import { Card } from '@/components/ui/card';
 import { CopyableId } from '@/components/ui/copyable-id';
 import { Notice } from '@/components/ui/notice';
 import { PageHeader } from '@/components/ui/page-header';
+import { DelegationCard } from '@/features/delegation/components/delegation-card';
 import { ShownIn } from '@/features/view-mode/components/shown-in';
 import { BalanceCard } from '@/features/wallet/components/balance-card';
 import { ConnectPrompt } from '@/features/wallet/components/connect-prompt';
-import { DelegationCard } from '@/features/wallet/components/delegation-card';
 import { useWallet } from '@/features/wallet/components/wallet-provider';
 
 import { AccountsCard } from './accounts-card';
@@ -22,7 +22,7 @@ import { RolesCard } from './roles-card';
 
 /** The visitor's person, accounts and roles. `children` follow once a wallet is connected. */
 export function ProfileOverview({ children }: { children: ReactNode }) {
-  const { account, isDemo, governance, refresh, disconnect } = useWallet();
+  const { account, isDemo, refresh, disconnect } = useWallet();
   const { viewer } = useProfile();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState('');
@@ -107,7 +107,7 @@ export function ProfileOverview({ children }: { children: ReactNode }) {
               </Card>
             </ShownIn>
           )}
-          <DelegationCard account={account} governance={governance} onRetry={handleRefresh} />
+          <DelegationCard onRetry={handleRefresh} />
           <GoogleSignInCard />
         </div>
       </div>

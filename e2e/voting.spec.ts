@@ -1,7 +1,15 @@
 import { FixedTransaction } from '@emurgo/cardano-serialization-lib-nodejs';
 
 import { PROPOSAL_IDS } from './chain-stub';
-import { connectLace, expect, installWallets, mockGovernanceStatus, test } from './fixtures';
+import {
+  connectLace,
+  countValidSignatures,
+  expect,
+  installWallets,
+  mockGovernanceStatus,
+  submittedTransactions,
+  test,
+} from './fixtures';
 
 const proposalPath = (name: keyof typeof PROPOSAL_IDS, network = '') =>
   `/cardano/proposals/${PROPOSAL_IDS[name]}${network && `?network=${network}`}`;
@@ -39,21 +47,15 @@ test('a DRep votes with real signatures on the test network', async ({ page }) =
   await page.getByRole('main').getByRole('button', { name: 'Yes', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Vote yes?' });
   await expect(dialog.getByText('Lower the fee for small payments')).toBeVisible();
+  await expect(dialog.getByText(/^0\.\d+ ADA$/)).toBeVisible();
   await dialog.getByRole('button', { name: 'Sign in wallet' }).click();
   await expect(page.getByRole('dialog', { name: 'Your vote is on its way' })).toBeVisible();
 
-  const [sent] = await page.evaluate(
-    () => (window as unknown as { submittedTransactions: string[] }).submittedTransactions,
-  );
+  const [sent] = await submittedTransactions(page);
   const transaction = FixedTransaction.from_hex(sent!);
   const votes = transaction.body().to_js_value().voting_procedures!;
   expect(votes[0]!.votes[0]!.voting_procedure.vote).toBe('Yes');
-  const signatures = transaction.witness_set().vkeys()!;
-  expect(signatures.len()).toBe(2);
-  for (let i = 0; i < signatures.len(); i++) {
-    const { vkey, signature } = { vkey: signatures.get(i).vkey(), signature: signatures.get(i).signature() };
-    expect(vkey.public_key().verify(transaction.transaction_hash().to_bytes(), signature)).toBe(true);
-  }
+  expect(countValidSignatures(transaction)).toBe(2);
 
   await page.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByText('You voted yes.')).toBeVisible();

@@ -1,3 +1,4 @@
+import type { TransactionAnswer, WalletFunds } from '@/features/governance/types';
 import type { GovernanceRoleType } from '@/features/people/types';
 import type { CardanoNetwork } from '@/lib/cardano/addresses';
 
@@ -57,18 +58,13 @@ export interface Tally {
 }
 
 /** What the wallet of a DRep needs in order to vote. */
-export interface VoteRequest {
+export interface VoteRequest extends WalletFunds {
   network: CardanoNetwork;
   proposalId: string;
   drepId: string;
   vote: VoteChoice;
-  /** Unspent outputs that pay the fee, as CIP-30 returns them. */
-  utxos: string[];
-  /** Hex. Gets back what the fee leaves. */
-  changeAddress: string;
 }
 
-export type VoteRefusal = 'voting-disabled' | 'proposal-closed' | 'drep-not-registered' | 'not-enough-ada';
+export type VoteRefusal = 'voting-disabled' | 'proposal-closed' | 'drep-not-registered';
 
-export type VoteTransaction =
-  { state: 'ready'; body: string; fee: string } | { state: 'refused'; reason: VoteRefusal };
+export type VoteAnswer = TransactionAnswer<VoteRefusal>;

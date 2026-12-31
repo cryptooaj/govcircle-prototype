@@ -1,3 +1,5 @@
+import { ALWAYS_ABSTAIN } from '@/features/governance/lib/standing-choices';
+
 import type { GovernanceLookup, WalletAccount } from '../types';
 
 const DEMO_WALLET_ID = 'demo';
@@ -17,7 +19,8 @@ export const DEMO_GOVERNANCE: GovernanceLookup = {
   state: 'ready',
   status: {
     isStakeRegistered: true,
-    delegatedDrep: 'drep_always_abstain',
+    delegatedDrep: ALWAYS_ABSTAIN,
+    delegatedDrepName: null,
     isDrepRegistered: false,
     isDrepActive: false,
     drepVotingPower: '0',

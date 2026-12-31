@@ -1,10 +1,12 @@
+import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { PageContainer } from '@/components/ui/page-container';
 import { PageHeader } from '@/components/ui/page-header';
-import type { ActorGroup } from '@/config/routes';
+import { type ActorGroup, communityRoutes } from '@/config/routes';
 import { ActorDirectory } from '@/features/actors/components/actor-directory';
 import { CommitteeOverview } from '@/features/actors/components/committee-overview';
 import { GroupTabs } from '@/features/actors/components/group-tabs';
@@ -41,6 +43,15 @@ export default async function ActorGroupPage({ params, searchParams }: Props) {
       <PageHeader {...INTROS[group]}>
         <GroupTabs communityId={communityId} current={group} />
       </PageHeader>
+      {group === 'dreps' && (
+        <Link
+          href={communityRoutes(communityId).delegation()}
+          className="mb-4 inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary hover:underline"
+        >
+          Choose who votes for you
+          <ArrowRight size={17} aria-hidden="true" />
+        </Link>
+      )}
       <Suspense
         key={group}
         fallback={<p className="text-muted">Reading every vote from Cardano. This can take a few seconds…</p>}

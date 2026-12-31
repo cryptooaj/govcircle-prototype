@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react';
 
+import type { DelegationChoice } from '@/features/governance/types';
 import { browserStorage } from '@/lib/browser-storage';
 
 import { useGovernanceLookup } from '../hooks/use-governance-lookup';
@@ -29,6 +30,10 @@ interface WalletContextValue {
   account: WalletAccount | null;
   isDemo: boolean;
   governance: GovernanceLookup;
+  /** Whom the visitor has just chosen to vote for them, until the chain shows it. */
+  awaitedChoice: DelegationChoice | null;
+  /** Call it once a delegation is sent. */
+  awaitChoice: (choice: DelegationChoice) => void;
   installedWallets: InstalledWallet[];
   isSearchingWallets: boolean;
   /** Rejects with a message that can be shown to the visitor. */
@@ -52,7 +57,13 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const { wallets, isSearching, search } = useInstalledWallets();
   const [account, setAccount] = useState<WalletAccount | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const governance = useGovernanceLookup(account);
+  const [sentChoice, setSentChoice] = useState<{ stakeAddress: string; choice: DelegationChoice } | null>(
+    null,
+  );
+  const ownChoice =
+    sentChoice && sentChoice.stakeAddress === account?.stakeAddress ? sentChoice.choice : null;
+  const governance = useGovernanceLookup(account, ownChoice?.id ?? null);
+  const isChoiceOnChain = governance.state === 'ready' && governance.status.delegatedDrep === ownChoice?.id;
   /** Counts the visitor's choices, so a slow answer cannot replace a newer one. */
   const choice = useRef(0);
 
@@ -110,6 +121,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         account,
         isDemo,
         governance,
+        awaitedChoice: isChoiceOnChain ? null : ownChoice,
+        awaitChoice: (choice) => {
+          if (account) setSentChoice({ stakeAddress: account.stakeAddress, choice });
+        },
         installedWallets: wallets,
         isSearchingWallets: isSearching,
         connect,

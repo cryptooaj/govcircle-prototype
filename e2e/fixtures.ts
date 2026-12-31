@@ -1,5 +1,6 @@
 import { generateKeyPairSync, sign } from 'node:crypto';
 
+import type { FixedTransaction } from '@emurgo/cardano-serialization-lib-nodejs';
 import { blake2b } from '@noble/hashes/blake2.js';
 import { bytesToHex, concatBytes, hexToBytes } from '@noble/hashes/utils.js';
 import { test as base, expect, type Page } from '@playwright/test';
@@ -11,6 +12,7 @@ import { encodeCbor } from '@/lib/cardano/cbor';
 const GOVERNANCE_STATUS: GovernanceStatus = {
   isStakeRegistered: true,
   delegatedDrep: 'drep1ygqzg3ed7rdqeg3343jw0fptqzc3lqtk3rvnnmgq64rj85sxd4sr4',
+  delegatedDrepName: 'Anna Example',
   isDrepRegistered: true,
   isDrepActive: true,
   drepVotingPower: '89092088000000',
@@ -50,12 +52,15 @@ const NETWORK_IDS: Record<CardanoNetwork, number> = { mainnet: 1, preprod: 0 };
 const changeAddress = (network: CardanoNetwork) =>
   `0${NETWORK_IDS[network]}${PAYMENT.keyHash}${LACE_ACCOUNTS[0]!.keyHash}`;
 
-/** Signs a transaction with the payment key and the DRep key, and returns the signatures as a wallet does. */
+/** A delegation needs the key of the account, and a vote the key of the DRep. */
+const isDelegation = (body: string) => body.includes(`83098200581c${LACE_ACCOUNTS[0]!.keyHash}`);
+
+/** Signs a transaction with every key that it needs, and returns the signatures as a wallet does. */
 function signTx(transaction: string) {
   // Between the array of four and an empty set of signatures lies the body.
-  const body = hexToBytes(transaction.slice(2, -'a0f5f6'.length));
-  const hash = blake2b(body, { dkLen: 32 });
-  const signatures = [PAYMENT, DREP].map(({ key, privateKey }) =>
+  const body = transaction.slice(2, -'a0f5f6'.length);
+  const hash = blake2b(hexToBytes(body), { dkLen: 32 });
+  const signatures = [PAYMENT, isDelegation(body) ? LACE_ACCOUNTS[0]! : DREP].map(({ key, privateKey }) =>
     concatBytes(
       Uint8Array.of(0x82),
       encodeCbor(key),
@@ -157,4 +162,17 @@ export async function connectLace(page: Page) {
   await page.getByRole('banner').getByRole('button', { name: 'Connect' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Lace' }).click();
   await expect(page.getByRole('link', { name: /Open profile of/ })).toBeVisible();
+}
+
+/** The transactions that the page has sent through the wallet, in hex. */
+export const submittedTransactions = (page: Page) =>
+  page.evaluate(() => (window as unknown as { submittedTransactions: string[] }).submittedTransactions);
+
+/** Tells whether every signature on a transaction fits it, and how many there are. */
+export function countValidSignatures(transaction: FixedTransaction): number {
+  const signatures = transaction.witness_set().vkeys()!;
+  const hash = transaction.transaction_hash().to_bytes();
+  return Array.from({ length: signatures.len() }, (_, index) => signatures.get(index)).filter((witness) =>
+    witness.vkey().public_key().verify(hash, witness.signature()),
+  ).length;
 }

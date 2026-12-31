@@ -5,8 +5,11 @@ import { CopyableId } from '@/components/ui/copyable-id';
 import { ExternalLink } from '@/components/ui/external-link';
 import { Notice } from '@/components/ui/notice';
 import { Stat, StatList } from '@/components/ui/stat';
+import { DelegateButton } from '@/features/delegation/components/delegate-button';
+import { canDelegateOn } from '@/features/delegation/lib/delegation-networks';
 import { ShownIn } from '@/features/view-mode/components/shown-in';
 import { formatCompactAda, formatPercent, formatShortAda } from '@/lib/cardano/format';
+import { govToolDrepUrl } from '@/lib/cardano/tool-links';
 import { formatDate } from '@/lib/dates';
 
 import { actorName } from '../lib/actor-name';
@@ -24,8 +27,6 @@ import { ParticipationStats } from './participation-stats';
 import { PowerChart } from './power-chart';
 import { ProfileHeader } from './profile-header';
 import { VotingRecord } from './voting-record';
-
-const GOVTOOL_DREP_URL = 'https://gov.tools/drep_directory';
 
 interface ActorProfileProps {
   communityId: string;
@@ -56,9 +57,9 @@ export async function ActorProfile({ communityId, actor, directory }: ActorProfi
           {formatCompactAda(BigInt(actor.power))}.
         </p>
         {isDrep && (
-          <ExternalLink href={`${GOVTOOL_DREP_URL}/${actor.id}`}>
-            Let them vote for you on GovTool
-          </ExternalLink>
+          <div className="mt-3">
+            <LetThemVote drep={actor} />
+          </div>
         )}
       </ProfileHeader>
 
@@ -101,6 +102,16 @@ export async function ActorProfile({ communityId, actor, directory }: ActorProfi
         </div>
       </div>
     </article>
+  );
+}
+
+/** The lists of actors show mainnet, where choosing inside GovCircle opens last. */
+function LetThemVote({ drep }: { drep: ActorSummary }) {
+  if (canDelegateOn('mainnet')) {
+    return <DelegateButton network="mainnet" choice={{ id: drep.id, name: drep.name }} />;
+  }
+  return (
+    <ExternalLink href={govToolDrepUrl('mainnet', drep.id)}>Let them vote for you on GovTool</ExternalLink>
   );
 }
 
