@@ -37,7 +37,7 @@ export async function CommitteeOverview({ communityId }: { communityId: string }
     return null;
   });
   if (!committee) {
-    return <Notice tone="error">The list could not be read from Cardano. Try again in a moment.</Notice>;
+    return <Notice tone="error">The list could not be read from Cardano. Try again in a minute.</Notice>;
   }
 
   const { members, quorum, minimumSize, ballot } = committee;

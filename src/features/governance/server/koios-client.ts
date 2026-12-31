@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import type { CardanoNetwork } from '@/lib/cardano/addresses';
 import { mapConcurrently } from '@/lib/map-concurrently';
+import { createPacer } from '@/lib/pacer';
 
 /** The browser tests set the variables to their own server. */
 export const KOIOS_URL: Record<CardanoNetwork, string> = {
@@ -17,8 +18,12 @@ const TIMEOUT_MS = 15_000;
 const PAGE_SIZE = 1_000;
 /** Koios refuses bodies above 5 KB. That is room for 80 ids of the longest kind. */
 const IDS_PER_REQUEST = 75;
-/** Koios limits how often one server may ask. */
 const PARALLEL_REQUESTS = 6;
+/**
+ * After 100 requests within 10 seconds, Koios refuses a server for a minute. Long lists therefore wait in line, and
+ * leave room for what a visitor needs at once, such as a wallet or an open proposal.
+ */
+const paceLongList = createPacer(70, 10_000);
 const FULL_PAGE_CACHE_SECONDS = 604_800;
 
 type KoiosEndpoint =
@@ -100,12 +105,14 @@ export async function queryAllKoios<Row extends z.ZodType>({
   params,
   ...request
 }: KoiosListRequest<Row>): Promise<z.infer<Row>[]> {
+  await paceLongList();
   const counted = await send({ ...request, params: { ...params, limit: '1' } }, { prefer: 'count=exact' });
   const total = Number(counted.headers.get('content-range')?.split('/')[1]);
   if (!Number.isInteger(total)) throw new Error(`Koios did not count ${request.endpoint}`);
 
   const offsets = Array.from({ length: Math.ceil(total / PAGE_SIZE) }, (_, page) => page * PAGE_SIZE);
-  const pages = await mapConcurrently(offsets, PARALLEL_REQUESTS, (offset) => {
+  const pages = await mapConcurrently(offsets, PARALLEL_REQUESTS, async (offset) => {
+    await paceLongList();
     // The last page asks for exactly the rows that exist, so its address changes when rows are added.
     const limit = Math.min(PAGE_SIZE, total - offset);
     const isFinal = isAppendOnly && limit === PAGE_SIZE;
@@ -128,8 +135,9 @@ export async function queryKoiosByIds<Row extends z.ZodType>({
   const groups = Array.from({ length: Math.ceil(ids.length / IDS_PER_REQUEST) }, (_, index) =>
     ids.slice(index * IDS_PER_REQUEST, (index + 1) * IDS_PER_REQUEST),
   );
-  const answers = await mapConcurrently(groups, PARALLEL_REQUESTS, (group) =>
-    queryKoios({ ...request, body: { [idField]: group } }),
-  );
+  const answers = await mapConcurrently(groups, PARALLEL_REQUESTS, async (group) => {
+    await paceLongList();
+    return queryKoios({ ...request, body: { [idField]: group } });
+  });
   return answers.flat();
 }

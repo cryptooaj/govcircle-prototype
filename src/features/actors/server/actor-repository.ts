@@ -12,6 +12,7 @@ import {
   queryKoiosByIds,
 } from '@/features/governance/server/koios-client';
 import { isDrepId, isPoolId } from '@/lib/cardano/addresses';
+import { shareRunning } from '@/lib/share-running';
 
 import { summarize, toCastVotes, toRecord } from '../lib/participation';
 import type { ActorSummary, BallotItem, PowerPoint, RecordItem, Statement } from '../types';
@@ -212,7 +213,7 @@ async function getPools(): Promise<ActorBase[]> {
 const cacheKey = ['actors', 'v2', KOIOS_URL[NETWORK]];
 
 export const getDrepDirectory = unstable_cache(
-  () => withParticipation('DRep', getDreps()),
+  shareRunning(() => withParticipation('DRep', getDreps())),
   [...cacheKey, 'DRep'],
   {
     revalidate: CACHE_SECONDS,
@@ -220,7 +221,7 @@ export const getDrepDirectory = unstable_cache(
 );
 
 export const getPoolDirectory = unstable_cache(
-  () => withParticipation('SPO', getPools()),
+  shareRunning(() => withParticipation('SPO', getPools())),
   [...cacheKey, 'SPO'],
   {
     revalidate: CACHE_SECONDS,

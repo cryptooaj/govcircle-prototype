@@ -81,7 +81,7 @@ Chain data comes from Koios through `features/governance/server/`. Open proposal
 minutes. The browser reaches the chain only through the endpoints under `/api`.
 
 The text of a proposal or of a reason for a vote lies on IPFS.
-`features/governance/server/anchored-document.ts` reads it through one fixed gateway and shows
+`features/governance/server/anchored-document.ts` reads it through fixed gateways, one after another, and shows
 it only when its hash is the one on chain. Authors can also publish at a web address. The server never opens those,
 because a stranger chose them.
 
@@ -89,7 +89,8 @@ because a stranger chose them.
 
 Three lists, each with a page for every actor, all from mainnet. `features/actors/server/` reads every vote ever cast and
 works out who takes part. That is dozens of requests, so a finished list is kept for an hour and renewed in the
-background, and full pages of old votes are kept for a week.
+background, and full pages of old votes are kept for a week. Koios refuses a server for a minute after 100 requests within
+10 seconds, so `koios-client.ts` makes long lists wait in line and leaves room for wallets and voting.
 
 What the numbers mean, in `features/actors/lib/participation.ts`:
 

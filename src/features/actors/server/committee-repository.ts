@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 import { getChainTime } from '@/features/governance/server/governance-service';
 import { KOIOS_URL, queryKoios } from '@/features/governance/server/koios-client';
+import { shareRunning } from '@/lib/share-running';
 
 import { summarize, toCastVotes, toRecord } from '../lib/participation';
 import type { BallotItem, CommitteeMember } from '../types';
@@ -102,6 +103,10 @@ async function readCommittee(): Promise<Committee> {
 }
 
 /** Kept like the other lists. Change the version when the shape of `Committee` changes. */
-export const getCommittee = unstable_cache(readCommittee, ['committee', 'v1', KOIOS_URL[NETWORK]], {
-  revalidate: CACHE_SECONDS,
-});
+export const getCommittee = unstable_cache(
+  shareRunning(readCommittee),
+  ['committee', 'v1', KOIOS_URL[NETWORK]],
+  {
+    revalidate: CACHE_SECONDS,
+  },
+);

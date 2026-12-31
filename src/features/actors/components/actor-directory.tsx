@@ -38,7 +38,7 @@ export async function ActorDirectory({ communityId, role, view }: ActorDirectory
     return null;
   });
   if (!directory) {
-    return <Notice tone="error">The list could not be read from Cardano. Try again in a moment.</Notice>;
+    return <Notice tone="error">The list could not be read from Cardano. Try again in a minute.</Notice>;
   }
 
   const { actors } = directory;
